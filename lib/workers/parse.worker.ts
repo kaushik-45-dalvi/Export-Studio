@@ -205,7 +205,11 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         } else {
           res.accounts.forEach((a) => followersMap.set(a.username, a));
         }
-      } else if (/following\.json$/.test(lower) && !lower.includes("hashtag")) {
+      } else if (
+        /(^|\/)following\.json$/.test(lower) &&
+        !lower.includes("hashtag") &&
+        !lower.includes("close_friends")
+      ) {
         const res = parseFollowingJson(text);
         if (res.error) {
           skippedFiles.push({ path: rawPath, reason: res.error });
@@ -234,7 +238,7 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       } else if (/saved_posts\.json$/.test(lower)) {
         const res = parseSavedCountJson(text);
         if (!res.error) activity.savedItems += res.count;
-      } else if (/messages\/inbox\/.*\/message_\d+\.json$/.test(lower)) {
+      } else if (/messages\/(inbox|e2ee_cutover|archived_threads|message_requests)\/.*\/message_\d+\.json$/.test(lower)) {
         // SEC-DATA-04: Counts only — message text is never parsed or retained!
         const res = parseMessageCountOnlyJson(text);
         if (!res.error) {

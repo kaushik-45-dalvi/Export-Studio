@@ -21,13 +21,23 @@ export const FollowerEntrySchema = z
   })
   .passthrough();
 
-export const FollowersFileSchema = z.array(FollowerEntrySchema);
+export const FollowersFileSchema = z.union([
+  z.array(FollowerEntrySchema),
+  z
+    .object({
+      relationships_followers: z.array(FollowerEntrySchema),
+    })
+    .passthrough(),
+]);
 
-export const FollowingFileSchema = z
-  .object({
-    relationships_following: z.array(FollowerEntrySchema),
-  })
-  .passthrough();
+export const FollowingFileSchema = z.union([
+  z
+    .object({
+      relationships_following: z.array(FollowerEntrySchema),
+    })
+    .passthrough(),
+  z.array(FollowerEntrySchema),
+]);
 
 export const MediaItemSchema = z
   .object({

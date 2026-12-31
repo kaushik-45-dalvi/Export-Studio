@@ -21,13 +21,17 @@ export function parseFollowersJson(rawText: string): {
     return { accounts: [], error: "Unexpected followers JSON structure." };
   }
 
+  const entries = Array.isArray(parsed.data)
+    ? parsed.data
+    : parsed.data.relationships_followers;
+
   const seen = new Set<string>();
   const accounts: ParsedAccount[] = [];
 
-  for (const entry of parsed.data) {
+  for (const entry of entries) {
     const item = entry.string_list_data[0];
     if (!item) continue;
-    const username = normalizeUsername(item.value ?? entry.title, item.href);
+    const username = normalizeUsername(item.value || entry.title, item.href);
     if (!username || seen.has(username)) continue;
     seen.add(username);
     accounts.push({

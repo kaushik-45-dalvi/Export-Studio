@@ -117,6 +117,24 @@ describe("Parsers & sanitization", () => {
     expect(JSON.stringify(res)).not.toContain("SECRET");
   });
 
+  it("parses newer Meta wrapped followers and title-based following variants", () => {
+    const wrappedFollowers = JSON.stringify({
+      relationships_followers: [
+        { title: "maya_art", string_list_data: [{ value: "", href: "https://instagram.com/maya_art", timestamp: 1700000000 }] },
+      ],
+    });
+    const arrayFollowing = JSON.stringify([
+      { title: "leo_photo", string_list_data: [{ href: "https://www.instagram.com/_u/leo_photo", timestamp: 1700000100 }] },
+    ]);
+
+    const f1 = parseFollowersJson(wrappedFollowers);
+    const f2 = parseFollowingJson(arrayFollowing);
+    expect(f1.error).toBeUndefined();
+    expect(f2.error).toBeUndefined();
+    expect(f1.accounts.map((a) => a.username)).toEqual(["maya_art"]);
+    expect(f2.accounts.map((a) => a.username)).toEqual(["leo_photo"]);
+  });
+
   it("sanitizes CSV formula injection characters (SEC-FILE-06)", () => {
     expect(sanitizeCsvCell("=CMD|'/C calc'!A0")).toBe("'=CMD|'/C calc'!A0");
     expect(sanitizeCsvCell("+1+1")).toBe("'+1+1");
