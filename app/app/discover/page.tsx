@@ -6,9 +6,14 @@ import { useLiveQuery } from "dexie-react-hooks";
 import Papa from "papaparse";
 import {
   ArrowRight,
+  Check,
   Compass,
+  Copy,
   Download,
   ExternalLink,
+  Flag,
+  Flame,
+  Gauge,
   Lock,
   Search,
   Upload,
@@ -18,7 +23,11 @@ import { AppShell } from "@/components/app-shell";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { db, type StoredMediaRecord } from "@/lib/db/dexie";
 import { computeRelationships } from "@/lib/compare/followers";
-import { computeFriendshipScores, computePersonality } from "@/lib/analytics/studio";
+import {
+  computeFriendshipScores,
+  computePersonality,
+  computeVibeCheck,
+} from "@/lib/analytics/studio";
 import { sanitizeCsvCell } from "@/lib/parsers/utils";
 import type { ActivityCounts, InteractionEntry } from "@/lib/parsers";
 import type { ParsedAccount } from "@/lib/parsers/followers";
@@ -35,6 +44,7 @@ export default function DiscoverPage() {
   const [interactions, setInteractions] = useState<InteractionEntry[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FriendFilter>("all");
+  const [copiedType, setCopiedType] = useState<"aura" | "roast" | null>(null);
 
   useEffect(() => {
     if (imports.length > 0 && !selectedId) {
@@ -82,6 +92,32 @@ export default function DiscoverPage() {
     () => computeFriendshipScores(interactions, followers, following),
     [interactions, followers, following]
   );
+
+  const vibe = useMemo(
+    () =>
+      computeVibeCheck({
+        followers: followers.length,
+        following: following.length,
+        mutuals: rel.mutuals.length,
+        notFollowingBack: rel.notFollowingBack.length,
+        media,
+        activity,
+        personalityTitle: personality.title,
+      }),
+    [followers.length, following.length, rel.mutuals.length, rel.notFollowingBack.length, media, activity, personality.title]
+  );
+
+  const handleCopy = async (text: string, type: "aura" | "roast") => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedType(type);
+      window.setTimeout(() => {
+        setCopiedType((curr) => (curr === type ? null : curr));
+      }, 2200);
+    } catch {
+      // Clipboard blocked or unavailable; ignore gracefully.
+    }
+  };
 
   const filteredFriends = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -222,6 +258,130 @@ export default function DiscoverPage() {
                 <li key={r}>{r}</li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        {/* SECTION 1.5: AURA SCORE, ROAST MODE & GREEN/RED FLAGS */}
+        <section className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-2">
+            {/* Aura Score */}
+            <div className="sketch-card-static p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-ink-faint">
+                    <Gauge className="h-3.5 w-3.5" />
+                    Aura Score
+                  </span>
+                  <span className="rounded-full border border-ink/20 bg-paper-muted px-3 py-0.5 text-[11px] font-mono font-semibold text-ink">
+                    {vibe.auraTier}
+                  </span>
+                </div>
+
+                <div className="flex items-baseline gap-2">
+                  <span className="text-5xl font-bold font-mono tracking-tight text-ink">
+                    {vibe.auraScore}
+                  </span>
+                  <span className="text-sm font-mono text-ink-faint">/ 1000</span>
+                </div>
+
+                <div className="h-2.5 w-full rounded-full bg-paper-muted border border-ink/15 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-ink transition-all duration-500"
+                    style={{ width: `${Math.round(vibe.auraScore / 10)}%` }}
+                  />
+                </div>
+
+                <p className="text-xs text-ink-soft leading-relaxed">
+                  Weighted locally from your follower ratio, mutual rate, posting output, and engagement — zero third-party usernames included in the challenge text.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleCopy(vibe.challengeText, "aura")}
+                className="sketch-btn bg-ink px-4 py-2.5 text-xs text-paper self-start"
+              >
+                {copiedType === "aura" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedType === "aura" ? "Copied Aura Challenge" : "Copy Aura Challenge"}
+              </button>
+            </div>
+
+            {/* Roast My Account */}
+            <div className="sketch-card-static p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-ink-faint">
+                    <Flame className="h-3.5 w-3.5" />
+                    Roast My Account
+                  </span>
+                  <span className="text-[10px] font-mono text-ink-faint">Brutally honest · local</span>
+                </div>
+
+                <ul className="space-y-2.5 text-sm text-ink leading-relaxed">
+                  {vibe.roasts.map((roast) => (
+                    <li
+                      key={roast}
+                      className="rounded-xl border border-dashed border-ink/20 bg-paper-muted/35 px-3.5 py-2.5"
+                    >
+                      {roast}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopy(
+                    `My Instagram Roast (${vibe.auraScore}/1000 Aura):\n${vibe.roasts.map((r) => `• ${r}`).join("\n")}\nChecked privately on https://export-studio.web.app`,
+                    "roast"
+                  )
+                }
+                className="sketch-btn bg-paper px-4 py-2.5 text-xs border-ink/25 self-start"
+              >
+                {copiedType === "roast" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedType === "roast" ? "Copied Roast" : "Copy Roast"}
+              </button>
+            </div>
+          </div>
+
+          {/* Green Flags / Red Flags */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sketch-card-static p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <Flag className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-sm font-bold tracking-tight">Green Flags</h3>
+              </div>
+              <ul className="space-y-2 text-xs text-ink-soft">
+                {vibe.greenFlags.map((flag) => (
+                  <li key={flag} className="flex items-start gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                    />
+                    <span>{flag}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="sketch-card-static p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <Flag className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                <h3 className="text-sm font-bold tracking-tight">Red Flags</h3>
+              </div>
+              <ul className="space-y-2 text-xs text-ink-soft">
+                {vibe.redFlags.map((flag) => (
+                  <li key={flag} className="flex items-start gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-600 dark:bg-rose-400"
+                    />
+                    <span>{flag}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 

@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { toPng } from "html-to-image";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Eye,
   EyeOff,
@@ -19,7 +21,11 @@ import { ShareSiteButton } from "@/components/share-site-button";
 import { SketchStudioLogo } from "@/components/sketch-svg";
 import { db, type StoredMediaRecord } from "@/lib/db/dexie";
 import { computeRelationships } from "@/lib/compare/followers";
-import { computeWrappedSummary, getAvailableMediaYears } from "@/lib/analytics/studio";
+import {
+  computeVibeCheck,
+  computeWrappedSummary,
+  getAvailableMediaYears,
+} from "@/lib/analytics/studio";
 import type { ActivityCounts } from "@/lib/parsers";
 import type { ParsedAccount } from "@/lib/parsers/followers";
 
@@ -40,6 +46,7 @@ export default function WrappedPage() {
   const [handle, setHandle] = useState("");
   const [hideHandle, setHideHandle] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [copiedAura, setCopiedAura] = useState(false);
 
   const [media, setMedia] = useState<StoredMediaRecord[]>([]);
   const [followers, setFollowers] = useState<ParsedAccount[]>([]);
@@ -101,6 +108,43 @@ export default function WrappedPage() {
       }),
     [year, media, activity, followers.length, following.length, rel.mutuals.length]
   );
+
+  const scopedMedia = useMemo(
+    () => (year === "all" ? media : media.filter((m) => m.takenAt?.startsWith(year))),
+    [media, year]
+  );
+
+  const vibe = useMemo(
+    () =>
+      computeVibeCheck({
+        followers: followers.length,
+        following: following.length,
+        mutuals: rel.mutuals.length,
+        notFollowingBack: rel.notFollowingBack.length,
+        media: scopedMedia,
+        activity,
+        personalityTitle: wrapped.personality.title,
+      }),
+    [
+      followers.length,
+      following.length,
+      rel.mutuals.length,
+      rel.notFollowingBack.length,
+      scopedMedia,
+      activity,
+      wrapped.personality.title,
+    ]
+  );
+
+  const handleCopyAura = async () => {
+    try {
+      await navigator.clipboard.writeText(vibe.challengeText);
+      setCopiedAura(true);
+      window.setTimeout(() => setCopiedAura(false), 2200);
+    } catch {
+      // Clipboard blocked or unavailable; ignore gracefully.
+    }
+  };
 
   const handleDownloadSlide = async () => {
     if (!cardRef.current) return;
@@ -333,7 +377,11 @@ export default function WrappedPage() {
                     <p className="text-sm text-[#6e6e6e] leading-relaxed">
                       A private snapshot of your posting rhythm, formats, and personality — built with 0 bytes uploaded.
                     </p>
-                    <p className="font-mono text-xs pt-2 text-[#141414]">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#141414]/20 bg-[#fafafa] px-3 py-1 font-mono text-[11px] font-semibold text-[#141414]">
+                      <span>Aura {vibe.auraScore}/1000</span>
+                      <span className="text-[#6e6e6e]">· {vibe.auraTier}</span>
+                    </div>
+                    <p className="font-mono text-xs pt-1 text-[#141414]">
                       {!hideHandle && handle ? `@${handle}` : "Private Archive"}
                     </p>
                   </>
@@ -419,13 +467,13 @@ export default function WrappedPage() {
                       {!hideHandle && handle ? `@${handle}` : `${wrapped.yearLabel} Recap`}
                     </h3>
                     <div className="grid grid-cols-2 gap-2">
+                      <MiniStat label="Aura" value={`${vibe.auraScore}/1000`} />
                       <MiniStat label="Media" value={wrapped.totalMedia} />
                       <MiniStat label="Followers" value={wrapped.followers} />
                       <MiniStat label="Top Format" value={wrapped.topFormat} />
-                      <MiniStat label="Peak Day" value={wrapped.peakDay} />
                     </div>
                     <p className="text-[11px] font-mono text-[#6e6e6e]">
-                      Archetype: {wrapped.personality.title}
+                      {vibe.auraTier} · {wrapped.personality.title}
                     </p>
                   </div>
                 )}
@@ -441,10 +489,22 @@ export default function WrappedPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/15 bg-paper-muted/40 p-4">
           <div className="text-xs text-ink-soft">
-            <p className="font-semibold text-ink">Share your Wrapped with friends</p>
-            <p className="mt-0.5">No logins, no third-party usernames, 100% private.</p>
+            <p className="font-semibold text-ink">Share your Wrapped & Aura Score</p>
+            <p className="mt-0.5">
+              Aura {vibe.auraScore}/1000 ({vibe.auraTier}) — zero logins, zero third-party usernames.
+            </p>
           </div>
-          <ShareSiteButton label="Share Export Studio" className="py-2 text-xs" />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyAura}
+              className="sketch-btn bg-ink px-4 py-2 text-xs text-paper"
+            >
+              {copiedAura ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedAura ? "Copied Aura Challenge" : "Copy Aura Challenge"}
+            </button>
+            <ShareSiteButton label="Share Export Studio" className="py-2 text-xs" />
+          </div>
         </div>
 
         <DisclaimerBanner />

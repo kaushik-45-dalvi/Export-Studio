@@ -8,6 +8,7 @@ import {
   buildTimeMachine,
   computeFriendshipScores,
   computePersonality,
+  computeVibeCheck,
   computeWrappedSummary,
 } from "@/lib/analytics/studio";
 import type { MediaLike } from "@/lib/analytics/insights";
@@ -136,5 +137,52 @@ describe("Discover, Memories & Wrapped engines", () => {
     expect(wrapped2026.longestMonthStreak).toBe(3); // Oct, Nov, Dec 2026
     expect(wrapped2026.mutualPct).toBe(75);
     expect(wrapped2026.topHashtags[0]).toEqual({ tag: "#sketch", count: 3 });
+  });
+
+  it("computes Gen-Z Vibe Check (Aura Score, Roasts, Green/Red Flags) with zero third-party usernames", () => {
+    const vibe = computeVibeCheck({
+      followers: 150,
+      following: 120,
+      mutuals: 90,
+      notFollowingBack: 30,
+      media: SAMPLE_MEDIA,
+      activity: {
+        likesGiven: 180,
+        commentsMade: 24,
+        savedItems: 42,
+        messageThreads: 4,
+        messagesCount: 160,
+      },
+      personalityTitle: "Nocturnal Reels Architect",
+    });
+
+    expect(vibe.auraScore).toBeGreaterThanOrEqual(120);
+    expect(vibe.auraScore).toBeLessThanOrEqual(1000);
+    expect(vibe.auraTier.length).toBeGreaterThan(3);
+    expect(vibe.roasts.length).toBeGreaterThanOrEqual(1);
+    expect(vibe.roasts.length).toBeLessThanOrEqual(3);
+    expect(vibe.greenFlags.length).toBeGreaterThanOrEqual(1);
+    expect(vibe.greenFlags.length).toBeLessThanOrEqual(3);
+    expect(vibe.redFlags.length).toBeGreaterThanOrEqual(1);
+    expect(vibe.redFlags.length).toBeLessThanOrEqual(3);
+    expect(vibe.challengeText).toContain("https://export-studio.web.app");
+    expect(vibe.challengeText).toContain(String(vibe.auraScore));
+    expect(vibe.challengeText).toContain(vibe.auraTier);
+    expect(vibe.challengeText).not.toContain("@");
+
+    const minimal = computeVibeCheck({
+      followers: 0,
+      following: 0,
+      mutuals: 0,
+      notFollowingBack: 0,
+      media: [],
+      activity: null,
+      personalityTitle: "Quiet Curator",
+    });
+    expect(minimal.auraScore).toBeGreaterThanOrEqual(120);
+    expect(minimal.auraScore).toBeLessThanOrEqual(1000);
+    expect(minimal.roasts.length).toBe(1);
+    expect(minimal.greenFlags.length).toBe(1);
+    expect(minimal.redFlags.length).toBe(1);
   });
 });

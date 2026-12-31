@@ -522,3 +522,113 @@ export function computeWrappedSummary(params: {
     captions,
   };
 }
+
+export interface VibeCheckResult {
+  auraScore: number; // 0..1000
+  auraTier: string;
+  roasts: string[];
+  greenFlags: string[];
+  redFlags: string[];
+  challengeText: string;
+}
+
+/**
+ * Gen-Z viral local vibe check: Aura Score, witty data-backed roasts,
+ * Green Flags & Red Flags — 100% client-side, zero third-party usernames.
+ */
+export function computeVibeCheck(params: {
+  followers: number;
+  following: number;
+  mutuals: number;
+  notFollowingBack: number;
+  media: MediaLike[];
+  activity: ActivityCounts | null;
+  personalityTitle: string;
+}): VibeCheckResult {
+  const { followers, following, mutuals, notFollowingBack, media, activity, personalityTitle } = params;
+  const posts = media.filter((m) => m.type === "post").length;
+  const reels = media.filter((m) => m.type === "reel").length;
+  const stories = media.filter((m) => m.type === "story").length;
+  const totalMedia = media.length;
+  const likes = activity?.likesGiven ?? 0;
+  const saved = activity?.savedItems ?? 0;
+  const msgs = activity?.messagesCount ?? 0;
+
+  const mutualPct = following > 0 ? Math.round((mutuals / following) * 100) : 50;
+  const heatmap = computePostingHeatmap(media);
+  const captions = computeCaptionInsights(media);
+
+  // Aura Score (0..1000) — fun weighted composite of real signals
+  const ratioBoost = following > 0 ? Math.min(350, Math.round((followers / Math.max(1, following)) * 240)) : 200;
+  const mutualBoost = Math.round((mutualPct / 100) * 320);
+  const outputBoost = Math.min(200, totalMedia * 12);
+  const engagementBoost = Math.min(130, Math.round((likes + saved) / 4));
+  const auraScore = Math.max(120, Math.min(1000, ratioBoost + mutualBoost + outputBoost + engagementBoost));
+
+  const auraTier =
+    auraScore >= 850
+      ? "Main Character Energy"
+      : auraScore >= 680
+      ? "Low-Key Icon"
+      : auraScore >= 500
+      ? "Solid Vibe"
+      : auraScore >= 320
+      ? "Quiet Lurker"
+      : "Rebuilding Era";
+
+  const roasts: string[] = [];
+  if (notFollowingBack > 0) {
+    roasts.push(
+      `Following ${notFollowingBack} account(s) that left you on delivered. Time to declutter?`
+    );
+  }
+  if (likes > Math.max(20, totalMedia * 6)) {
+    roasts.push(
+      `${likes} likes given vs ${totalMedia} posts — professional supporter, part-time creator.`
+    );
+  }
+  if (heatmap.maxCount > 0 && (heatmap.peakHour >= 21 || heatmap.peakHour < 5)) {
+    roasts.push(
+      `Peak posting hour is ${String(heatmap.peakHour).padStart(2, "0")}:00 UTC. Sleep schedule is officially a myth.`
+    );
+  }
+  if (saved > Math.max(15, totalMedia * 2)) {
+    roasts.push(
+      `${saved} saved posts sitting in the vault like you're actually going to try those recipes.`
+    );
+  }
+  if (captions.avgLength > 0 && captions.avgLength < 25) {
+    roasts.push(`Avg caption is ${captions.avgLength} chars. Man of mystery or ran out of words?`);
+  }
+  if (roasts.length === 0) {
+    roasts.push("Honestly too balanced to roast properly. Either disciplined or hiding something.");
+  }
+
+  const greenFlags: string[] = [];
+  if (mutualPct >= 65) greenFlags.push(`${mutualPct}% mutual follow-back — real ones only.`);
+  if (followers >= following && followers > 0) greenFlags.push("More followers than following (clean ratio).");
+  if (totalMedia >= 5) greenFlags.push(`Actually posts (${totalMedia} items) instead of just lurking.`);
+  if (msgs >= 50) greenFlags.push("Keeps real conversations alive in DMs (counts only, zero text read).");
+  if (greenFlags.length === 0) greenFlags.push("Zero shady logins — respects own privacy.");
+
+  const redFlags: string[] = [];
+  if (notFollowingBack >= 5) redFlags.push(`${notFollowingBack} one-sided follows still lingering.`);
+  if (following > followers && following > 0) redFlags.push(`Following ${following - followers} more than follow back.`);
+  if (heatmap.maxCount > 0 && (heatmap.peakHour >= 22 || heatmap.peakHour < 4)) {
+    redFlags.push(`Late-night posting spike (${String(heatmap.peakHour).padStart(2, "0")}:00 UTC).`);
+  }
+  if (reels === 0 && totalMedia > 0) redFlags.push("Zero reels posted — holding onto classic grid life.");
+  if (stories === 0 && totalMedia > 0) redFlags.push("Zero stories archived — mysterious energy.");
+  if (redFlags.length === 0) redFlags.push("Suspiciously clean stats. Are you even scrolling?");
+
+  const challengeText = `My Instagram Aura is ${auraScore}/1000 (${auraTier}) — "${personalityTitle}". Checked privately with 0 bytes uploaded. Beat my score on https://export-studio.web.app`;
+
+  return {
+    auraScore,
+    auraTier,
+    roasts: roasts.slice(0, 3),
+    greenFlags: greenFlags.slice(0, 3),
+    redFlags: redFlags.slice(0, 3),
+    challengeText,
+  };
+}

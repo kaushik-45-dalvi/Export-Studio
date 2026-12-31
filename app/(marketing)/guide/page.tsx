@@ -1,32 +1,32 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Clock, Zap } from "lucide-react";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 
 const STEPS = [
   {
     n: 1,
-    title: "Open Accounts Center",
-    body: "Open Instagram on your phone or web browser, go to Settings → Accounts Center.",
+    title: "Open Meta Account Center",
+    body: "Open Instagram on your phone or web browser, go to Settings → Accounts Center → Your information and permissions.",
   },
   {
     n: 2,
-    title: "Your information and permissions",
-    body: "Select 'Your information and permissions' and then tap 'Download your information'.",
+    title: "Click 'Export your information'",
+    body: "Meta renamed the old 'Download your information' button to 'Export your information'. Click it, then tap 'Create export'.",
   },
   {
     n: 3,
-    title: "Choose your Instagram account",
-    body: "Pick 'Download or transfer information' → choose your account → pick 'Some of your information' (Followers & Following, Content, Likes, Comments, Saved) or 'All available information'.",
+    title: "Choose Instagram → Export to device",
+    body: "Select your Instagram profile (not Facebook), then choose 'Export to device'.",
   },
   {
     n: 4,
-    title: "Select JSON format (Important!)",
-    body: "When asked for Format, switch from HTML to JSON. Set your date range (e.g. All time or Last year) and media quality.",
+    title: "Switch Format to JSON & pick Notify",
+    body: "Change Format from HTML to JSON. Important: tap 'Notify' and pick your email address — otherwise the 'Start export' button stays disabled!",
   },
   {
     n: 5,
-    title: "Wait for the ZIP & import locally",
-    body: "Meta will email you when the file is ready. Download the ZIP to your computer and drop it into Export Studio.",
+    title: "Start export & drop the ZIP locally",
+    body: "Click 'Start export'. Once Meta emails your download link, save the ZIP to your device and drop it into Export Studio.",
   },
 ];
 
@@ -35,7 +35,7 @@ export default function GuidePage() {
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-8">
       <div className="space-y-3">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/30 bg-paper-muted px-3 py-1 text-xs font-mono text-ink-soft">
-          Step-by-step guide
+          2026 Meta UI Guide
         </span>
         <h1 className="text-4xl font-bold tracking-tight">
           How to request your <span className="text-ink-soft">JSON export</span>
@@ -45,10 +45,21 @@ export default function GuidePage() {
         </p>
       </div>
 
+      {/* Fast 5-minute tip */}
+      <div className="sketch-card-static border-ink/30 bg-paper-muted/50 p-5 flex items-start gap-3">
+        <Zap className="h-5 w-5 text-ink shrink-0 mt-0.5" />
+        <div className="text-sm text-ink-soft space-y-1">
+          <p className="font-semibold text-ink">Fast 5-Minute Export Tip</p>
+          <p>
+            Choosing <strong>All available information</strong> + <strong>All time</strong> zips every video you ever posted and can take hours or days. For a quick ZIP in ~2–10 minutes, tap <strong>Customise information</strong>, select only <strong>Followers &amp; following, Likes, Comments, and Saved</strong>, and set Media quality to <strong>Low quality</strong>.
+          </p>
+        </div>
+      </div>
+
       <div className="sketch-card-static p-4 flex items-start gap-3">
         <Clock className="h-5 w-5 text-ink shrink-0 mt-0.5" />
         <p className="text-sm text-ink-soft">
-          <strong className="text-ink">Expect a short wait:</strong> Depending on your account size, Instagram may take anywhere from a few minutes to a couple of days to prepare your ZIP file.
+          <strong className="text-ink">Start export greyed out?</strong> Tap <strong>Notify</strong> and select your email delivery method — the button enables immediately once a delivery method is picked.
         </p>
       </div>
 
@@ -68,7 +79,7 @@ export default function GuidePage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sketch-card-static p-5 space-y-2">
-          <div className="flex items-center gap-2 text-sketch-sage font-semibold text-sm">
+          <div className="flex items-center gap-2 text-ink font-semibold text-sm">
             <CheckCircle2 className="h-4 w-4" />
             Supported Format: JSON
           </div>
@@ -77,7 +88,7 @@ export default function GuidePage() {
           </p>
         </div>
         <div className="sketch-card-static p-5 space-y-2">
-          <div className="flex items-center gap-2 text-sketch-rose font-semibold text-sm">
+          <div className="flex items-center gap-2 text-ink font-semibold text-sm">
             <AlertTriangle className="h-4 w-4" />
             Not Supported: HTML
           </div>
@@ -89,10 +100,13 @@ export default function GuidePage() {
 
       <DisclaimerBanner />
 
-      <div className="pt-2">
+      <div className="pt-2 flex flex-wrap gap-3">
         <Link href="/app/import" className="sketch-btn bg-ink px-6 py-3 text-sm text-paper">
           I have my ZIP — Open Studio
           <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link href="/app/import" className="sketch-btn bg-paper px-6 py-3 text-sm text-ink border-ink/25">
+          Try Live Demo Instead
         </Link>
       </div>
     </div>
