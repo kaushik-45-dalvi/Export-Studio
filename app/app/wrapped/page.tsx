@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
+import { MysteryReveal, type RevealData } from "@/components/mystery-reveal";
 import { ShareSiteButton } from "@/components/share-site-button";
 import { SketchStudioLogo } from "@/components/sketch-svg";
 import { db, type StoredMediaRecord } from "@/lib/db/dexie";
@@ -26,6 +27,14 @@ import {
   computeWrappedSummary,
   getAvailableMediaYears,
 } from "@/lib/analytics/studio";
+import {
+  buildArchetypeStatsInput,
+  evaluateArchetype,
+  getPostingRhythmLabel,
+} from "@/lib/archetypes";
+import { selectRoastLines, type RoastStatsInput } from "@/lib/roasts";
+import { buildThrowbackSummary, stripImageExifToCleanPng } from "@/lib/throwback";
+import { extractMediaBlobFromSessionZip } from "@/lib/zip/extract-media";
 import type { ActivityCounts } from "@/lib/parsers";
 import type { ParsedAccount } from "@/lib/parsers/followers";
 
@@ -47,6 +56,9 @@ export default function WrappedPage() {
   const [hideHandle, setHideHandle] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [copiedAura, setCopiedAura] = useState(false);
+  const [revealOpen, setRevealOpen] = useState(false);
+  const [revealShowAll, setRevealShowAll] = useState(false);
+  const [throwbackImageUrl, setThrowbackImageUrl] = useState<string | null>(null);
 
   const [media, setMedia] = useState<StoredMediaRecord[]>([]);
   const [followers, setFollowers] = useState<ParsedAccount[]>([]);
@@ -83,8 +95,9 @@ export default function WrappedPage() {
     });
   }, [selectedId]);
 
-  // Keyboard arrow navigation between story slides
+  // Keyboard arrow navigation between story slides (paused while Mystery Reveal dialog is open)
   useEffect(() => {
+    if (revealOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === "ArrowRight") setSlideIdx((i) => (i + 1) % SLIDES.length);
@@ -92,7 +105,7 @@ export default function WrappedPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [revealOpen]);
 
   const rel = useMemo(() => computeRelationships(followers, following), [followers, following]);
 
@@ -113,6 +126,106 @@ export default function WrappedPage() {
     () => (year === "all" ? media : media.filter((m) => m.takenAt?.startsWith(year))),
     [media, year]
   );
+
+  const archetypeInput = useMemo(
+    () =>
+      buildArchetypeStatsInput({
+        media: scopedMedia,
+        activity,
+        followers: followers.length,
+        following: following.length,
+        mutuals: rel.mutuals.length,
+        avgCaptionLength: wrapped.avgCaptionLength,
+      }),
+    [scopedMedia, activity, followers.length, following.length, rel.mutuals.length, wrapped.avgCaptionLength]
+  );
+
+  const archetype = useMemo(() => evaluateArchetype(archetypeInput), [archetypeInput]);
+  const throwback = useMemo(() => buildThrowbackSummary(media), [media]);
+
+  // Preload EXIF-stripped earliest post image for the optional reveal throwback step
+  useEffect(() => {
+    let url: string | null = null;
+    let cancelled = false;
+    setThrowbackImageUrl(null);
+    const earliest = throwback.earliestPost;
+    if (!earliest || !selectedId) return;
+    extractMediaBlobFromSessionZip(selectedId, earliest.filePath)
+      .then(async (blob) => {
+        if (!blob || cancelled || !blob.type.startsWith("image/")) return;
+        const clean = await stripImageExifToCleanPng(blob);
+        if (clean && !cancelled) {
+          url = URL.createObjectURL(clean);
+          setThrowbackImageUrl(url);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [throwback.earliestPost, selectedId]);
+
+  const revealData: RevealData = useMemo(() => {
+    const totalHours = archetypeInput.postsByHour.reduce((s, n) => s + n, 0);
+    const lateCount =
+      (archetypeInput.postsByHour[0] ?? 0) +
+      (archetypeInput.postsByHour[1] ?? 0) +
+      (archetypeInput.postsByHour[2] ?? 0) +
+      (archetypeInput.postsByHour[3] ?? 0) +
+      (archetypeInput.postsByHour[22] ?? 0) +
+      (archetypeInput.postsByHour[23] ?? 0);
+    const earlyCount =
+      (archetypeInput.postsByHour[5] ?? 0) +
+      (archetypeInput.postsByHour[6] ?? 0) +
+      (archetypeInput.postsByHour[7] ?? 0) +
+      (archetypeInput.postsByHour[8] ?? 0) +
+      (archetypeInput.postsByHour[9] ?? 0) +
+      (archetypeInput.postsByHour[10] ?? 0);
+    const weekendCount =
+      (archetypeInput.postsByWeekday[0] ?? 0) + (archetypeInput.postsByWeekday[6] ?? 0);
+    const peakHourNum = Number.parseInt(wrapped.peakHour, 10) || 0;
+
+    const roastStats: RoastStatsInput = {
+      totalPosts: archetypeInput.totalPosts,
+      postsCount: archetypeInput.postsCount,
+      reelsCount: archetypeInput.reelsCount,
+      storiesCount: archetypeInput.storiesCount,
+      pctAfterMidnight: totalHours > 0 ? Math.round((lateCount / totalHours) * 100) : 0,
+      pctEarlyMorning: totalHours > 0 ? Math.round((earlyCount / totalHours) * 100) : 0,
+      weekendPct: totalHours > 0 ? Math.round((weekendCount / totalHours) * 100) : 0,
+      busiestMonth: wrapped.busiestMonth,
+      busiestMonthCount: wrapped.busiestMonthCount,
+      peakHour: peakHourNum,
+      peakDay: wrapped.peakDay,
+      longestStreakDays: archetypeInput.longestStreakDays,
+      avgCaptionLength: wrapped.avgCaptionLength,
+      likesGiven: wrapped.likesGiven,
+      savedItems: wrapped.savedItems,
+      commentsMade: wrapped.commentsMade,
+      followers: wrapped.followers,
+      following: wrapped.following,
+      mutualPct: wrapped.mutualPct,
+      topEmoji: archetypeInput.topEmoji,
+    };
+
+    return {
+      yearLabel: wrapped.yearLabel,
+      totalPosts: archetypeInput.totalPosts,
+      busiestMonth: wrapped.busiestMonth,
+      busiestMonthCount: wrapped.busiestMonthCount,
+      peakDay: wrapped.peakDay,
+      peakHour: wrapped.peakHour,
+      longestStreakDays: archetypeInput.longestStreakDays,
+      topEmoji: archetypeInput.topEmoji,
+      rhythmLabel: getPostingRhythmLabel(archetypeInput.postsByHour, archetypeInput.postsByWeekday),
+      archetype,
+      roastPlayful: selectRoastLines(roastStats, { soften: false }),
+      roastSoft: selectRoastLines(roastStats, { soften: true }),
+      throwback,
+      throwbackImageUrl,
+    };
+  }, [archetypeInput, wrapped, archetype, throwback, throwbackImageUrl]);
 
   const vibe = useMemo(
     () =>
@@ -189,6 +302,52 @@ export default function WrappedPage() {
       subtitle="Yearly statistics turned into crisp 9:16 Instagram Story cards — zero third-party usernames ever."
     >
       <div className="space-y-8">
+        {/* Mystery Reveal Launch Banner + Group Wrapped Shortcut */}
+        <div className="sketch-card-static p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-faint">
+              Mystery Reveal · {wrapped.yearLabel}
+            </p>
+            <h2 className="text-xl font-bold tracking-tight">
+              {archetype.name}{" "}
+              <span className="font-mono text-xs font-normal text-ink-soft">
+                ({archetype.rarity} · built-in thresholds)
+              </span>
+            </h2>
+            <p className="text-xs text-ink-soft">
+              Launch the 8-step animated reveal with your archetype, seeded roast card, optional first-post throwback, and 9:16 / 1:1 PNG downloads.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setRevealShowAll(false);
+                setRevealOpen(true);
+              }}
+              className="sketch-btn bg-ink px-5 py-2.5 text-sm text-paper"
+            >
+              Reveal my year
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRevealShowAll(true);
+                setRevealOpen(true);
+              }}
+              className="sketch-btn bg-paper px-4 py-2.5 text-xs border-ink/25"
+            >
+              Show all at once
+            </button>
+            <Link
+              href="/app/group"
+              className="sketch-btn bg-paper px-4 py-2.5 text-xs border-ink/25"
+            >
+              Start a group
+            </Link>
+          </div>
+        </div>
+
         <div className="grid gap-8 lg:grid-cols-[1fr_360px] items-start">
           {/* Controls */}
           <div className="sketch-card-static p-6 space-y-6">
@@ -509,6 +668,14 @@ export default function WrappedPage() {
 
         <DisclaimerBanner />
       </div>
+
+      {revealOpen && (
+        <MysteryReveal
+          data={revealData}
+          initialShowAll={revealShowAll}
+          onClose={() => setRevealOpen(false)}
+        />
+      )}
     </AppShell>
   );
 }

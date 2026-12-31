@@ -28,6 +28,8 @@ import {
   computePersonality,
   computeVibeCheck,
 } from "@/lib/analytics/studio";
+import { computeCaptionInsights } from "@/lib/analytics/insights";
+import { buildArchetypeStatsInput, evaluateArchetype } from "@/lib/archetypes";
 import { sanitizeCsvCell } from "@/lib/parsers/utils";
 import { isSafeInstagramUrl } from "@/lib/zip/reader";
 import type { ActivityCounts, InteractionEntry } from "@/lib/parsers";
@@ -87,6 +89,22 @@ export default function DiscoverPage() {
         activity,
       }),
     [followers.length, following.length, rel.mutuals.length, media, activity]
+  );
+
+  const captions = useMemo(() => computeCaptionInsights(media), [media]);
+  const archetype = useMemo(
+    () =>
+      evaluateArchetype(
+        buildArchetypeStatsInput({
+          media,
+          activity,
+          followers: followers.length,
+          following: following.length,
+          mutuals: rel.mutuals.length,
+          avgCaptionLength: captions.avgLength,
+        })
+      ),
+    [media, activity, followers.length, following.length, rel.mutuals.length, captions.avgLength]
   );
 
   const friendship = useMemo(
@@ -259,6 +277,17 @@ export default function DiscoverPage() {
                 <li key={r}>{r}</li>
               ))}
             </ul>
+            <div className="mt-3 rounded-xl border border-dashed border-ink/20 bg-paper-muted/35 p-3.5 text-xs space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-ink">
+                  Wrapped Archetype: {archetype.name}
+                </span>
+                <span className="font-mono text-[10px] text-ink-faint">
+                  {archetype.rarityLabel}
+                </span>
+              </div>
+              <p className="text-ink-soft">{archetype.howIGotThis}</p>
+            </div>
           </div>
         </section>
 

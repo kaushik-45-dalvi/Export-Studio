@@ -23,6 +23,7 @@ const APP_TABS = [
   { href: "/app/discover", label: "Discover", icon: Compass },
   { href: "/app/memories", label: "Memories", icon: Clock },
   { href: "/app/wrapped", label: "Wrapped", icon: Layers },
+  { href: "/app/group", label: "Group", icon: Users },
   { href: "/app/media", label: "Media", icon: ImageIcon },
   { href: "/app/stats", label: "Stats", icon: BarChart3 },
   { href: "/app/share", label: "Share", icon: Share2 },
@@ -49,6 +50,13 @@ export function AppShell({
           Back
         </Link>
         <div className="flex flex-wrap items-center gap-1.5">
+          <Link
+            href="/app/group"
+            prefetch={true}
+            className="md:hidden inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:text-ink whitespace-nowrap"
+          >
+            Group
+          </Link>
           <Link
             href="/app/media"
             prefetch={true}

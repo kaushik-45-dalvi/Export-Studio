@@ -18,7 +18,7 @@ export function middleware(request: NextRequest) {
     "media-src 'self' blob:",
     "font-src 'self' data:",
     "worker-src 'self' blob:",
-    "connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googleapis.com https://*.googletagmanager.com https://*.umami.is",
+    "connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googleapis.com https://*.googletagmanager.com https://*.umami.is https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

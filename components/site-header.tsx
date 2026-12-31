@@ -46,7 +46,6 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))}
-            aria-label="Open quick jump menu"
             className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1 text-[11px] font-mono text-ink-faint hover:border-ink/40 hover:text-ink transition-colors"
           >
             Jump

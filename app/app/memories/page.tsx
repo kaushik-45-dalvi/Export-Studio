@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Calendar, Clock, Film, Image as ImageIcon, Search, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { ThrowbackStudio } from "@/components/throwback-studio";
 import { db, type StoredMediaRecord } from "@/lib/db/dexie";
 import { buildTimeMachine } from "@/lib/analytics/studio";
 import type { MediaLike } from "@/lib/analytics/insights";
@@ -133,29 +134,8 @@ export default function MemoriesPage() {
           </span>
         </div>
 
-        {/* FIRST POST SPOTLIGHT */}
-        {machine.firstPost && (
-          <section className="sketch-card-static p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div className="space-y-2 max-w-xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 bg-paper-muted px-3 py-1 text-[11px] font-mono uppercase tracking-[0.16em] text-ink">
-                Day One · Oldest Memory
-              </span>
-              <h2 className="text-2xl font-bold tracking-tight">
-                {machine.firstPost.takenAt?.slice(0, 10) ?? "Unknown date"}
-              </h2>
-              <p className="text-sm text-ink-soft leading-relaxed">
-                {machine.firstPost.caption || "Untitled first media item recorded in this export."}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveItem(machine.firstPost)}
-              className="sketch-btn bg-ink px-5 py-2.5 text-sm text-paper shrink-0 self-start sm:self-center"
-            >
-              Inspect Memory
-            </button>
-          </section>
-        )}
+        {/* FIRST POST THROWBACK (Feature 3) */}
+        <ThrowbackStudio importId={selectedId} media={items} />
 
         {/* ON THIS DAY TIME MACHINE */}
         <section className="space-y-4">

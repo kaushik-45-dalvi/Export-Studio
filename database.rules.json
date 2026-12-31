@@ -1,0 +1,44 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      ".read": false,
+      ".write": false,
+      "$roomCode": {
+        ".read": "$roomCode.matches(/^[A-Za-z0-9]{10,16}$/) && (!data.exists() || data.child('meta/expiresAt').val() > now)",
+        "meta": {
+          ".write": "$roomCode.matches(/^[A-Za-z0-9]{10,16}$/) && (!data.exists() || (data.child('hostId').val() === newData.child('hostId').val() && data.child('expiresAt').val() > now))",
+          ".validate": "newData.hasChildren(['hostId', 'createdAt', 'expiresAt', 'locked', 'maxParticipants']) && newData.child('hostId').isString() && newData.child('hostId').val().length <= 64 && newData.child('createdAt').isNumber() && newData.child('expiresAt').isNumber() && newData.child('expiresAt').val() <= now + 1860000 && newData.child('locked').isBoolean() && newData.child('maxParticipants').val() === 6",
+          "$other": {
+            ".validate": false
+          }
+        },
+        "participants": {
+          "$peerId": {
+            ".write": "$roomCode.matches(/^[A-Za-z0-9]{10,16}$/) && $peerId.matches(/^[A-Za-z0-9_-]{8,64}$/) && root.child('rooms').child($roomCode).child('meta/expiresAt').val() > now && (!newData.exists() || (root.child('rooms').child($roomCode).child('meta/locked').val() !== true && (!data.exists() || data.child('joinedAt').isNumber())))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['joinedAt']) && newData.child('joinedAt').isNumber())",
+            "$forbidden": {
+              ".validate": false
+            }
+          }
+        },
+        "signals": {
+          "$targetPeerId": {
+            ".read": "$roomCode.matches(/^[A-Za-z0-9]{10,16}$/) && $targetPeerId.matches(/^[A-Za-z0-9_-]{8,64}$/) && root.child('rooms').child($roomCode).child('meta/expiresAt').val() > now",
+            "$signalId": {
+              ".write": "$roomCode.matches(/^[A-Za-z0-9]{10,16}$/) && $targetPeerId.matches(/^[A-Za-z0-9_-]{8,64}$/) && root.child('rooms').child($roomCode).child('meta/expiresAt').val() > now",
+              ".validate": "!newData.exists() || (newData.hasChildren(['from', 'kind', 'payload', 'ts']) && newData.child('from').isString() && newData.child('from').val().length <= 64 && (newData.child('kind').val() === 'offer' || newData.child('kind').val() === 'answer' || newData.child('kind').val() === 'ice') && newData.child('payload').isString() && newData.child('payload').val().length <= 8192 && newData.child('ts').isNumber())",
+              "$forbidden": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
