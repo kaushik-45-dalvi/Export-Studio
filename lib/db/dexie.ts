@@ -1,7 +1,7 @@
 "use client";
 
 import Dexie, { type EntityTable } from "dexie";
-import type { ActivityCounts, ParsedExportResult, PostingStats } from "@/lib/parsers";
+import type { ActivityCounts, InteractionEntry, ParsedExportResult, PostingStats } from "@/lib/parsers";
 
 export interface ImportRecord {
   id: string;
@@ -47,7 +47,7 @@ export interface StatsCacheRecord {
   pk?: number;
   importId: string;
   key: string;
-  value: PostingStats | ActivityCounts;
+  value: PostingStats | ActivityCounts | InteractionEntry[];
 }
 
 export interface SettingRecord {
@@ -186,6 +186,7 @@ export async function saveImportToDB(
       await db.stats_cache.bulkAdd([
         { importId: id, key: "postingStats", value: parsed.postingStats },
         { importId: id, key: "activity", value: parsed.activity },
+        { importId: id, key: "interactions", value: parsed.interactions },
       ]);
     }
   );

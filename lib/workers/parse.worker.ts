@@ -20,6 +20,7 @@ import {
   computePostingStats,
   PARSER_VERSION,
   type ActivityCounts,
+  type InteractionEntry,
   type ParsedAccount,
   type ParsedExportResult,
   type ParsedMediaItem,
@@ -172,6 +173,40 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       messagesCount: 0,
     };
 
+    const interactionsMap = new Map<string, InteractionEntry>();
+    const bumpInteraction = (
+      rawKey: string,
+      isHandle: boolean,
+      delta: { likes?: number; comments?: number; messages?: number; threads?: number; lastTsMs?: number | null }
+    ) => {
+      const key = rawKey.trim().toLowerCase();
+      if (!key) return;
+      const existing = interactionsMap.get(key) ?? {
+        label: isHandle ? key : rawKey.trim(),
+        isHandle,
+        likes: 0,
+        comments: 0,
+        messages: 0,
+        threads: 0,
+        lastActiveAt: null,
+      };
+      existing.likes += delta.likes ?? 0;
+      existing.comments += delta.comments ?? 0;
+      existing.messages += delta.messages ?? 0;
+      existing.threads += delta.threads ?? 0;
+      if (isHandle) existing.isHandle = true;
+      if (delta.lastTsMs && delta.lastTsMs > 0) {
+        const iso = new Date(delta.lastTsMs).toISOString();
+        if (!existing.lastActiveAt || iso > existing.lastActiveAt) {
+          existing.lastActiveAt = iso;
+        }
+      }
+      interactionsMap.set(key, existing);
+    };
+
+    // Track 1:1 thread participants across message files to avoid counting the account owner
+    const threadRecords: Array<{ participants: string[]; count: number; lastTsMs: number | null }> = [];
+
     const parseStartMs = Date.now();
     const MAX_PARSE_TIME_MS = 60_000;
     const entries = Object.entries(jsonEntries);
@@ -241,10 +276,20 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       } else if (/liked_posts\.json$/.test(lower)) {
         const res = parseLikesCountJson(text);
         if (res.error) skippedFiles.push({ path: rawPath, reason: res.error });
-        else activity.likesGiven += res.count;
+        else {
+          activity.likesGiven += res.count;
+          for (const [handle, likes] of Object.entries(res.byAccount)) {
+            bumpInteraction(handle, true, { likes });
+          }
+        }
       } else if (/comments.*\.json$/.test(lower)) {
         const res = parseCommentsCountJson(text);
-        if (!res.error) activity.commentsMade += res.count;
+        if (!res.error) {
+          activity.commentsMade += res.count;
+          for (const [handle, comments] of Object.entries(res.byAccount)) {
+            bumpInteraction(handle, true, { comments });
+          }
+        }
       } else if (/saved_posts\.json$/.test(lower)) {
         const res = parseSavedCountJson(text);
         if (!res.error) activity.savedItems += res.count;
@@ -254,9 +299,52 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         if (!res.error) {
           activity.messageThreads += 1;
           activity.messagesCount += res.count;
+          if (res.participants.length > 0 && res.participants.length <= 2) {
+            threadRecords.push({
+              participants: res.participants,
+              count: res.count,
+              lastTsMs: res.lastTimestampMs,
+            });
+          }
         }
       }
     }
+
+    // Identify the most common participant name across multiple DM threads as the owner & exclude it
+    let ownerNameLower = "";
+    if (threadRecords.length >= 2) {
+      const freq = new Map<string, number>();
+      for (const tr of threadRecords) {
+        const unique = new Set(tr.participants.map((p) => p.toLowerCase()));
+        unique.forEach((name) => freq.set(name, (freq.get(name) ?? 0) + 1));
+      }
+      const sorted = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]);
+      if (sorted[0] && sorted[0][1] >= 2 && (!sorted[1] || sorted[0][1] > sorted[1][1])) {
+        ownerNameLower = sorted[0][0];
+      }
+    }
+
+    for (const tr of threadRecords) {
+      const others = tr.participants.filter((p) => p.toLowerCase() !== ownerNameLower);
+      const targetList = others.length > 0 ? others : [];
+      for (const person of targetList) {
+        const isHandle = /^[a-zA-Z0-9._]{1,30}$/.test(person);
+        bumpInteraction(person, isHandle, {
+          messages: tr.count,
+          threads: 1,
+          lastTsMs: tr.lastTsMs,
+        });
+      }
+    }
+
+    // Cap stored interaction entries for memory safety
+    const interactions = Array.from(interactionsMap.values())
+      .sort(
+        (a, b) =>
+          b.likes * 2 + b.comments * 4 + b.messages * 0.25 -
+          (a.likes * 2 + a.comments * 4 + a.messages * 0.25)
+      )
+      .slice(0, 250);
 
     const postingStats = computePostingStats(media);
     const result: ParsedExportResult = {
@@ -266,6 +354,7 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       media,
       activity,
       postingStats,
+      interactions,
       skippedFiles,
       exportCreatedAt: new Date().toISOString(),
     };

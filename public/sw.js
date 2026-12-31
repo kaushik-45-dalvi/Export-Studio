@@ -1,5 +1,5 @@
-const CACHE_NAME = "export-studio-v2";
-const SHELL_URLS = ["/", "/guide/", "/help/", "/privacy/", "/terms/", "/app/import/", "/app/followers/", "/app/media/", "/app/stats/", "/app/share/", "/app/data/"];
+const CACHE_NAME = "export-studio-v3";
+const SHELL_URLS = ["/", "/guide/", "/help/", "/privacy/", "/terms/", "/app/import/", "/app/followers/", "/app/discover/", "/app/memories/", "/app/wrapped/", "/app/media/", "/app/stats/", "/app/share/", "/app/data/"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -245,26 +245,36 @@ export default function LandingPage() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
+                  title: "Instagram Wrapped",
+                  desc: "Yearly summaries turned into a 6-slide 9:16 Story deck with zero third-party usernames.",
+                  href: "/app/wrapped",
+                },
+                {
+                  title: "Discover & Personality",
+                  desc: "Your data-driven creator archetype plus private Friendship Score ranked locally.",
+                  href: "/app/discover",
+                },
+                {
+                  title: "Time Machine",
+                  desc: "On This Day throwbacks, your very first post, and a searchable year-by-year timeline.",
+                  href: "/app/memories",
+                },
+                {
                   title: "Followers & Unfollowers",
-                  desc: "Not following back, fans, mutuals, and diffs between dated imports. Virtualized for 50k+ rows.",
-                },
-                {
-                  title: "Own Media Browser",
-                  desc: "Filter posts, reels, and stories, preview on demand, and download a browser-built ZIP.",
-                },
-                {
-                  title: "Activity Stats",
-                  desc: "Posting frequency by month, weekday, and hour. Message counts only — never text.",
-                },
-                {
-                  title: "Private Share Cards",
-                  desc: "Clean PNG snapshots with aggregate numbers only and a one-click hide-handle toggle.",
+                  desc: "Not following back, fans, mutuals, and snapshot diffs. Virtualized for 50k+ rows.",
+                  href: "/app/followers",
                 },
               ].map((f) => (
-                <div key={f.title} className="space-y-2 border-t border-ink/15 pt-4">
-                  <h3 className="text-base font-bold tracking-tight">{f.title}</h3>
+                <Link
+                  key={f.title}
+                  href={f.href}
+                  className="group space-y-2 border-t border-ink/15 pt-4 hover:border-ink transition-colors"
+                >
+                  <h3 className="text-base font-bold tracking-tight group-hover:underline underline-offset-4">
+                    {f.title}
+                  </h3>
                   <p className="text-xs sm:text-sm text-ink-soft leading-relaxed">{f.desc}</p>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

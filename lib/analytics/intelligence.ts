@@ -62,7 +62,15 @@ export function answerArchiveQuestion(rawQuery: string, ctx: IntelligenceContext
     return `You post ${top.name} most (${top.count} of ${totalMedia} items, ${pct}%). Full split: ${ctx.posts} posts, ${ctx.reels} reels, ${ctx.stories} stories.`;
   }
 
-  if (q.includes("not follow") || q.includes("unfollow") || q.includes("follow back") || q.includes("mutual") || q.includes("fan")) {
+  if (
+    q.includes("not follow") ||
+    q.includes("doesn't follow") ||
+    q.includes("dont follow") ||
+    q.includes("unfollow") ||
+    (q.includes("follow") && q.includes("back")) ||
+    q.includes("mutual") ||
+    q.includes("fan")
+  ) {
     const ratio = ctx.following > 0 ? Math.round((ctx.mutuals / ctx.following) * 100) : 0;
     return `In "${ctx.label}": ${ctx.notFollowingBack} account(s) don't follow you back, ${ctx.fans} fan(s) follow you without a follow-back, and ${ctx.mutuals} are mutual (${ratio}% follow-back rate).`;
   }

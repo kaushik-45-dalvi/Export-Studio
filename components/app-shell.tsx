@@ -6,8 +6,11 @@ import { useLiveQuery } from "dexie-react-hooks";
 import {
   ArrowLeft,
   BarChart3,
+  Clock,
+  Compass,
   Database,
   Image as ImageIcon,
+  Layers,
   Share2,
   Upload,
   Users,
@@ -17,9 +20,12 @@ import { db } from "@/lib/db/dexie";
 const APP_TABS = [
   { href: "/app/import", label: "Import", icon: Upload },
   { href: "/app/followers", label: "Followers", icon: Users },
+  { href: "/app/discover", label: "Discover", icon: Compass },
+  { href: "/app/memories", label: "Memories", icon: Clock },
+  { href: "/app/wrapped", label: "Wrapped", icon: Layers },
   { href: "/app/media", label: "Media", icon: ImageIcon },
   { href: "/app/stats", label: "Stats", icon: BarChart3 },
-  { href: "/app/share", label: "Share Card", icon: Share2 },
+  { href: "/app/share", label: "Share", icon: Share2 },
   { href: "/app/data", label: "Data", icon: Database },
 ];
 
@@ -42,10 +48,21 @@ export function AppShell({
           <ArrowLeft className="h-3.5 w-3.5" />
           Back
         </Link>
-        <div className="flex items-center gap-3">
-          <span className="truncate">
-            {importCount} {importCount === 1 ? "snapshot" : "snapshots"} local
-          </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Link
+            href="/app/media"
+            prefetch={true}
+            className="md:hidden inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:text-ink whitespace-nowrap"
+          >
+            Media
+          </Link>
+          <Link
+            href="/app/stats"
+            prefetch={true}
+            className="md:hidden inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:text-ink whitespace-nowrap"
+          >
+            Stats
+          </Link>
           <Link
             href="/app/data"
             prefetch={true}
@@ -54,6 +71,9 @@ export function AppShell({
             <Database className="h-3 w-3" />
             Data
           </Link>
+          <span className="hidden md:inline truncate">
+            {importCount} {importCount === 1 ? "snapshot" : "snapshots"} local
+          </span>
         </div>
       </div>
 

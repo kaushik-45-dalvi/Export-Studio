@@ -81,10 +81,15 @@ export default function SharePage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/15 bg-paper-muted/40 p-4">
           <div className="text-xs text-ink-soft">
-            <p className="font-semibold text-ink">Love your recap? Invite friends to try it privately.</p>
-            <p className="mt-0.5">No password required · 100% browser-only.</p>
+            <p className="font-semibold text-ink">Want the full 6-slide yearly recap?</p>
+            <p className="mt-0.5">Open Wrapped for 9:16 Instagram Story cards &amp; your archetype.</p>
           </div>
-          <ShareSiteButton label="Share Export Studio" className="py-2 text-xs" />
+          <div className="flex flex-wrap gap-2">
+            <Link href="/app/wrapped" className="sketch-btn bg-ink px-4 py-2 text-xs text-paper">
+              Open Wrapped
+            </Link>
+            <ShareSiteButton label="Share Export Studio" className="py-2 text-xs" />
+          </div>
         </div>
 
         <DisclaimerBanner />

@@ -297,17 +297,20 @@ export default function ImportPage() {
             )}
 
             <div className="flex flex-wrap gap-3">
-              <Link href="/app/followers" className="sketch-btn bg-ink px-4 py-2.5 text-sm text-paper">
-                View Followers <ArrowRight className="h-4 w-4" />
+              <Link href="/app/wrapped" className="sketch-btn bg-ink px-4 py-2.5 text-sm text-paper">
+                Open Wrapped <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/app/media" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
-                Browse Media
+              <Link href="/app/discover" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
+                Discover
+              </Link>
+              <Link href="/app/memories" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
+                Time Machine
+              </Link>
+              <Link href="/app/followers" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
+                Followers
               </Link>
               <Link href="/app/stats" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
-                View Stats
-              </Link>
-              <Link href="/app/share" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
-                Build Share Card
+                Stats
               </Link>
             </div>
           </div>

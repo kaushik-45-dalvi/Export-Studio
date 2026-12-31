@@ -19,6 +19,16 @@ export interface PostingStats {
   byHour: Array<{ label: string; count: number }>;
 }
 
+export interface InteractionEntry {
+  label: string; // handle or DM participant label (stored strictly locally in IndexedDB)
+  isHandle: boolean; // true if valid IG username handle suitable for profile link
+  likes: number;
+  comments: number;
+  messages: number;
+  threads: number;
+  lastActiveAt: string | null;
+}
+
 export interface ParsedExportResult {
   parserVersion: string;
   followers: ParsedAccount[];
@@ -26,6 +36,7 @@ export interface ParsedExportResult {
   media: ParsedMediaItem[];
   activity: ActivityCounts;
   postingStats: PostingStats;
+  interactions: InteractionEntry[];
   skippedFiles: Array<{ path: string; reason: string }>;
   exportCreatedAt: string | null;
 }

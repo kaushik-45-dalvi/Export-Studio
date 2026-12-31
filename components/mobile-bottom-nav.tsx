@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Image as ImageIcon, Share2, Upload, Users } from "lucide-react";
+import { Clock, Compass, Layers, Upload, Users } from "lucide-react";
 
 const MOBILE_TABS = [
   { href: "/app/import", label: "Import", icon: Upload },
   { href: "/app/followers", label: "Followers", icon: Users },
-  { href: "/app/media", label: "Media", icon: ImageIcon },
-  { href: "/app/stats", label: "Stats", icon: BarChart3 },
-  { href: "/app/share", label: "Share", icon: Share2 },
+  { href: "/app/discover", label: "Discover", icon: Compass },
+  { href: "/app/memories", label: "Memories", icon: Clock },
+  { href: "/app/wrapped", label: "Wrapped", icon: Layers },
 ];
 
 export function MobileBottomNav() {

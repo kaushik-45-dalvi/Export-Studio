@@ -33,9 +33,11 @@ export function SiteFooter() {
               <ul className="space-y-2 text-ink-soft">
                 <li><Link href="/app/import" className="hover:text-ink transition-colors">Import ZIP</Link></li>
                 <li><Link href="/app/followers" className="hover:text-ink transition-colors">Followers</Link></li>
+                <li><Link href="/app/discover" className="hover:text-ink transition-colors">Discover</Link></li>
+                <li><Link href="/app/memories" className="hover:text-ink transition-colors">Memories</Link></li>
+                <li><Link href="/app/wrapped" className="hover:text-ink transition-colors">Wrapped</Link></li>
                 <li><Link href="/app/media" className="hover:text-ink transition-colors">Media</Link></li>
                 <li><Link href="/app/stats" className="hover:text-ink transition-colors">Stats</Link></li>
-                <li><Link href="/app/share" className="hover:text-ink transition-colors">Share Card</Link></li>
               </ul>
             </div>
             <div className="space-y-2.5">
