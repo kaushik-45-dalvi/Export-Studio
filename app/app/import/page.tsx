@@ -21,6 +21,7 @@ import type { WorkerOutMessage } from "@/lib/workers/parse.worker";
 
 export default function ImportPage() {
   const workerRef = useRef<Worker | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [label, setLabel] = useState("Dec 2026");
   const [sessionOnly, setSessionOnly] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -39,6 +40,7 @@ export default function ImportPage() {
 
   useEffect(() => {
     return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
       workerRef.current?.terminate();
     };
   }, []);
@@ -53,11 +55,23 @@ export default function ImportPage() {
       detail: `Opening ${file.name} locally...`,
     });
 
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
     workerRef.current?.terminate();
     const worker = new Worker(
       new URL("../../../lib/workers/parse.worker.ts", import.meta.url)
     );
     workerRef.current = worker;
+
+    // Hard 65s safety watchdog — terminates runaway worker to prevent browser freezes
+    timeoutRef.current = setTimeout(() => {
+      worker.terminate();
+      setBusy(false);
+      setProgress(null);
+      setError({
+        code: "timeout",
+        message: "Import timed out for safety and the worker was stopped cleanly. No partial data was saved.",
+      });
+    }, 65_000);
 
     const chosenLabel = customLabel ?? label;
 
@@ -70,11 +84,13 @@ export default function ImportPage() {
           detail: msg.detail,
         });
       } else if (msg.type === "error") {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
         setBusy(false);
         setProgress(null);
         setError({ code: msg.code, message: msg.message });
         worker.terminate();
       } else if (msg.type === "result") {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
         const importId = `imp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         registerSessionZip(importId, file);
 
@@ -100,6 +116,7 @@ export default function ImportPage() {
     };
 
     worker.onerror = (err) => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
       setBusy(false);
       setProgress(null);
       setError({
@@ -113,6 +130,7 @@ export default function ImportPage() {
   };
 
   const handleCancel = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
     workerRef.current?.postMessage({ type: "cancel" });
     workerRef.current?.terminate();
     setBusy(false);

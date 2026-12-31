@@ -172,8 +172,18 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       messagesCount: 0,
     };
 
+    const parseStartMs = Date.now();
+    const MAX_PARSE_TIME_MS = 60_000;
     const entries = Object.entries(jsonEntries);
     for (let i = 0; i < entries.length; i++) {
+      if (Date.now() - parseStartMs > MAX_PARSE_TIME_MS) {
+        self.postMessage({
+          type: "error",
+          code: "security_limit",
+          message: "Import timed out after 60 seconds for safety. Try a smaller export or close other heavy tabs.",
+        } satisfies WorkerOutMessage);
+        return;
+      }
       if (cancelled) {
         self.postMessage({
           type: "error",

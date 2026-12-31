@@ -213,13 +213,14 @@ export async function deleteImportFromDB(importId: string): Promise<void> {
 export async function deleteAllLocalData(): Promise<void> {
   await db.transaction(
     "rw",
-    [db.imports, db.followers, db.following, db.media, db.stats_cache, db.license, db.account_tags, db.profiles],
+    [db.imports, db.followers, db.following, db.media, db.stats_cache, db.settings, db.license, db.account_tags, db.profiles],
     async () => {
       await db.imports.clear();
       await db.followers.clear();
       await db.following.clear();
       await db.media.clear();
       await db.stats_cache.clear();
+      await db.settings.clear();
       await db.license.clear();
       await db.account_tags.clear();
       await db.profiles.clear();

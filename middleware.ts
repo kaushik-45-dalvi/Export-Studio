@@ -19,6 +19,7 @@ export function middleware(request: NextRequest) {
     "font-src 'self' data:",
     "worker-src 'self' blob:",
     "connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googleapis.com https://*.googletagmanager.com",
+    "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",

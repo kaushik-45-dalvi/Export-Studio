@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { BarChart3, CalendarPlus, Hash, Lock, Printer, Upload } from "lucide-react";
+import { BarChart3, CalendarPlus, Hash, Lock, MessageSquareText, Printer, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { StatChart } from "@/components/stat-chart";
 import { db, type StoredMediaRecord } from "@/lib/db/dexie";
@@ -13,6 +13,7 @@ import {
   computeHealthScore,
   computePostingHeatmap,
 } from "@/lib/analytics/insights";
+import { answerArchiveQuestion, SUGGESTED_QUESTIONS } from "@/lib/analytics/intelligence";
 import { computeRelationships } from "@/lib/compare/followers";
 import type { ActivityCounts, PostingStats } from "@/lib/parsers";
 
@@ -23,6 +24,10 @@ export default function StatsPage() {
   const [activity, setActivity] = useState<ActivityCounts | null>(null);
   const [mediaItems, setMediaItems] = useState<StoredMediaRecord[]>([]);
   const [mutualCount, setMutualCount] = useState(0);
+  const [notBackCount, setNotBackCount] = useState(0);
+  const [fansCount, setFansCount] = useState(0);
+  const [intelQuery, setIntelQuery] = useState("");
+  const [intelAnswer, setIntelAnswer] = useState<string | null>(null);
 
   useEffect(() => {
     if (imports.length > 0 && !selectedId) {
@@ -48,6 +53,8 @@ export default function StatsPage() {
         f2.map(({ username, profileUrl, followedAt }) => ({ username, profileUrl, followedAt }))
       );
       setMutualCount(rel.mutuals.length);
+      setNotBackCount(rel.notFollowingBack.length);
+      setFansCount(rel.fans.length);
     });
   }, [selectedId]);
 
@@ -77,6 +84,40 @@ export default function StatsPage() {
     a.download = "export-studio-30d-reminder.ics";
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleAsk = (question: string) => {
+    if (!activeImport) return;
+    setIntelQuery(question);
+    const oldest = imports[imports.length - 1];
+    const newest = imports[0];
+    const growthDelta =
+      imports.length > 1 && oldest && newest
+        ? {
+            fromLabel: oldest.label,
+            toLabel: newest.label,
+            diff: newest.counts.followers - oldest.counts.followers,
+          }
+        : null;
+
+    setIntelAnswer(
+      answerArchiveQuestion(question, {
+        label: activeImport.label,
+        followers: activeImport.counts.followers,
+        following: activeImport.counts.following,
+        mutuals: mutualCount,
+        notFollowingBack: notBackCount,
+        fans: fansCount,
+        posts: activeImport.counts.posts,
+        reels: activeImport.counts.reels,
+        stories: activeImport.counts.stories,
+        activity,
+        postingStats,
+        heatmap,
+        captions,
+        growthDelta,
+      })
+    );
   };
 
   if (imports.length === 0) {
@@ -153,6 +194,55 @@ export default function StatsPage() {
             </button>
           </div>
         </div>
+
+        {/* Local Personal Intelligence Engine */}
+        <section className="no-print sketch-card-static p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <MessageSquareText className="h-4 w-4 text-ink" />
+              <h2 className="text-lg font-bold tracking-tight">Ask your archive</h2>
+            </div>
+            <span className="text-[11px] font-mono text-ink-faint">100% local · no AI upload</span>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleAsk(intelQuery);
+            }}
+            className="flex flex-col sm:flex-row gap-2"
+          >
+            <input
+              type="text"
+              value={intelQuery}
+              onChange={(e) => setIntelQuery(e.target.value)}
+              placeholder="Ask about your peak month, unfollowers, top hashtags..."
+              className="sketch-input flex-1 px-4 py-2 text-sm"
+            />
+            <button type="submit" className="sketch-btn bg-ink px-5 py-2 text-sm text-paper shrink-0">
+              Ask
+            </button>
+          </form>
+
+          <div className="flex flex-wrap gap-1.5">
+            {SUGGESTED_QUESTIONS.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => handleAsk(q)}
+                className="rounded-full border border-ink/15 bg-paper px-3 py-1 text-[11px] text-ink-soft hover:border-ink hover:text-ink transition-colors"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+
+          {intelAnswer && (
+            <div className="rounded-xl border border-ink/15 bg-paper-muted/60 px-4 py-3 text-sm text-ink leading-relaxed">
+              {intelAnswer}
+            </div>
+          )}
+        </section>
 
         {/* Account Health & Loyalty Score */}
         {health && (
