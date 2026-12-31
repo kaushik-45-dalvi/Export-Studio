@@ -37,19 +37,29 @@ export function AppShell({
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6 pb-24 sm:px-8 sm:py-10">
-      <div className="mb-4 flex items-center justify-between text-xs font-mono text-ink-faint">
-        <Link href="/" className="inline-flex items-center gap-1.5 hover:text-ink transition-colors">
+      <div className="mb-4 flex items-center justify-between gap-2 text-xs font-mono text-ink-faint">
+        <Link href="/" className="inline-flex items-center gap-1.5 hover:text-ink transition-colors whitespace-nowrap">
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to overview
+          Back
         </Link>
-        <span>
-          {importCount} {importCount === 1 ? "snapshot" : "snapshots"} stored locally
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="truncate">
+            {importCount} {importCount === 1 ? "snapshot" : "snapshots"} local
+          </span>
+          <Link
+            href="/app/data"
+            prefetch={true}
+            className="md:hidden inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:text-ink whitespace-nowrap"
+          >
+            <Database className="h-3 w-3" />
+            Data
+          </Link>
+        </div>
       </div>
 
       <nav
         aria-label="Studio workspace navigation"
-        className="mb-10 flex items-center gap-2 overflow-x-auto border-b border-ink/10 pb-4"
+        className="hidden md:flex mb-10 items-center gap-2 overflow-x-auto border-b border-ink/10 pb-4"
       >
         {APP_TABS.map((tab) => {
           const active = pathname === tab.href;

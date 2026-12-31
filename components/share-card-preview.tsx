@@ -133,7 +133,7 @@ export function ShareCardPreview({
           <label htmlFor="share-handle" className="text-xs font-mono uppercase tracking-wider text-ink-faint block">
             Your own handle (optional)
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               id="share-handle"
               type="text"
@@ -146,7 +146,7 @@ export function ShareCardPreview({
             <button
               type="button"
               onClick={() => setHideHandle((v) => !v)}
-              className="sketch-btn bg-paper px-4 py-2 text-xs border-ink/25"
+              className="sketch-btn bg-paper px-4 py-2 text-xs border-ink/25 shrink-0"
             >
               {hideHandle ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               {hideHandle ? "Hidden" : "Visible"}

@@ -179,7 +179,7 @@ export function FollowerTable({
       </div>
 
       <div className="sketch-card-static overflow-hidden">
-        <div className="grid grid-cols-[1fr_auto_auto_auto] gap-3 border-b border-ink/15 bg-paper-muted px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-ink-soft">
+        <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] md:grid-cols-[1fr_auto_auto_auto] gap-3 border-b border-ink/15 bg-paper-muted px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-ink-soft">
           <span>Account</span>
           <span className="hidden md:inline">Tag</span>
           <span className="hidden sm:inline">Date</span>
@@ -219,7 +219,7 @@ export function FollowerTable({
                       height: `${virtualRow.size}px`,
                       transform: `translateY(${virtualRow.start}px)`,
                     }}
-                    className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 border-b border-dashed border-ink/15 px-4 hover:bg-paper-muted/50"
+                    className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] md:grid-cols-[1fr_auto_auto_auto] items-center gap-3 border-b border-dashed border-ink/15 px-4 hover:bg-paper-muted/50"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span

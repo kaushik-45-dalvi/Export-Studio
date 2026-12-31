@@ -20,7 +20,7 @@ export default function LandingPage() {
               Local-first · 0 bytes uploaded
             </span>
 
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06]">
               Your memories,{" "}
               <span className="text-ink-soft font-semibold">quietly mapped.</span>
             </h1>
@@ -29,17 +29,17 @@ export default function LandingPage() {
               Drop your official Instagram <strong className="text-ink font-semibold">JSON ZIP</strong> to see who doesn&apos;t follow back, browse your own media, and sketch your activity stats right inside your browser.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-2">
               <Link
                 href="/app/import"
-                className="sketch-btn bg-ink px-6 py-3 text-sm text-paper"
+                className="sketch-btn bg-ink px-6 py-3 text-sm text-paper w-full sm:w-auto"
               >
                 Open Import Studio
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/guide"
-                className="sketch-btn bg-paper px-6 py-3 text-sm text-ink border-ink/25 hover:border-ink"
+                className="sketch-btn bg-paper px-6 py-3 text-sm text-ink border-ink/25 hover:border-ink w-full sm:w-auto"
               >
                 How to get your ZIP
               </Link>
@@ -54,12 +54,12 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right flagship graphite sketch — bigger, glowing IG pink, strictly in bounds */}
+          {/* Right flagship graphite sketch — responsive & strictly in bounds */}
           <ScrollParallax speed={-0.04} className="hero-enter-delay sketch-blend-wrap relative flex w-full items-center justify-center">
             <img
               src="/sketches/hero-camera-pink.jpg"
               alt="Dramatic graphite pencil sketch of a bold tilted 3D camera emblem with glowing Instagram pink, coral, and violet light radiating through its shattered cracks and lens core"
-              className="sketch-art-color w-full max-w-[680px] scale-105 lg:scale-[1.12] h-auto object-contain"
+              className="sketch-art-color w-full max-w-[340px] sm:max-w-[520px] lg:max-w-[680px] scale-100 lg:scale-[1.12] h-auto object-contain"
             />
           </ScrollParallax>
         </div>

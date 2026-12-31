@@ -35,6 +35,7 @@
     scroll-behavior: smooth;
     background-color: var(--bg-paper);
     color: var(--ink-primary);
+    overflow-x: clip;
   }
 
   body {
