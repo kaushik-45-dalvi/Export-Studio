@@ -1,4 +1,4 @@
-const CACHE_NAME = "export-studio-v3";
+const CACHE_NAME = "export-studio-v4";
 const SHELL_URLS = ["/", "/guide/", "/help/", "/privacy/", "/terms/", "/app/import/", "/app/followers/", "/app/discover/", "/app/memories/", "/app/wrapped/", "/app/media/", "/app/stats/", "/app/share/", "/app/data/"];
 
 self.addEventListener("install", (event) => {

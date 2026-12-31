@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/site-header";
@@ -88,10 +87,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <Script
+        <script
+          defer
           src="https://cloud.umami.is/script.js"
           data-website-id="b2bf76f2-26ea-4bda-9677-f6836bc181ba"
-          strategy="afterInteractive"
         />
       </head>
       <body className="min-h-screen flex flex-col font-sans antialiased">
