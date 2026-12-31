@@ -16,6 +16,15 @@ export function SiteFooter() {
             <p className="text-sm text-ink-soft max-w-xs leading-relaxed">
               Local-first Instagram export analysis. Hand-sketched clarity, zero server uploads.
             </p>
+            <p className="text-xs text-ink-soft">
+              Support:{" "}
+              <a
+                href="mailto:dalvikaushik1234@gmail.com"
+                className="font-mono text-ink underline underline-offset-4 hover:text-ink-soft transition-colors"
+              >
+                dalvikaushik1234@gmail.com
+              </a>
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-6 text-sm">
