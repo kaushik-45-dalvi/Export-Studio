@@ -7,8 +7,8 @@ export function middleware(request: NextRequest) {
   // Allows self-hosted assets, blob: for local Web Workers / media previews / downloads,
   // and Stripe origins for billing only.
   const scriptSrc = isDev
-    ? "'self' 'unsafe-inline' 'unsafe-eval' blob: https://www.googletagmanager.com"
-    : "'self' 'unsafe-inline' blob: https://www.googletagmanager.com";
+    ? "'self' 'unsafe-inline' 'unsafe-eval' blob: https://www.googletagmanager.com https://cloud.umami.is"
+    : "'self' 'unsafe-inline' blob: https://www.googletagmanager.com https://cloud.umami.is";
 
   const cspHeader = [
     "default-src 'self'",
@@ -18,7 +18,7 @@ export function middleware(request: NextRequest) {
     "media-src 'self' blob:",
     "font-src 'self' data:",
     "worker-src 'self' blob:",
-    "connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googleapis.com https://*.googletagmanager.com",
+    "connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googleapis.com https://*.googletagmanager.com https://cloud.umami.is https://api-gateway.umami.dev",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
