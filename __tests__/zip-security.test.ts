@@ -213,4 +213,127 @@ describe("Adversarial dummy-ZIP security & end-to-end tests", () => {
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.code).toBe("security_limit");
   });
+
+  it("Account A: parses legacy 2022-2023 format (followers.json array, no DMs/likes)", () => {
+    const zip = zipSync({
+      "followers_and_following/followers.json": strToU8(
+        JSON.stringify([
+          { string_list_data: [{ value: "legacy_a", href: "https://www.instagram.com/legacy_a", timestamp: 1660000000 }] },
+          { string_list_data: [{ value: "legacy_b", href: "https://www.instagram.com/legacy_b", timestamp: 1660000100 }] },
+        ])
+      ),
+      "followers_and_following/following.json": strToU8(
+        JSON.stringify({
+          relationships_following: [
+            { string_list_data: [{ value: "legacy_a", timestamp: 1660000000 }] },
+            { string_list_data: [{ value: "legacy_c", timestamp: 1660000200 }] },
+          ],
+        })
+      ),
+    });
+    const res = parseInstagramZipBytes(zip);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const rel = computeRelationships(res.data.followers, res.data.following);
+    expect(rel.mutuals.map((a) => a.username)).toEqual(["legacy_a"]);
+    expect(rel.fans.map((a) => a.username)).toEqual(["legacy_b"]);
+    expect(rel.notFollowingBack.map((a) => a.username)).toEqual(["legacy_c"]);
+    expect(res.data.activity.messagesCount).toBe(0);
+  });
+
+  it("Account B: parses modern 2024-2026 split creator export (wrapped followers, title-only following, mojibake UTF-8, e2ee/archived DMs)", () => {
+    const mojibakeCoffee = "Morning \u00e2\u0098\u0095 #sketch"; // UTF-8 ☕ encoded as Latin-1
+    const zip = zipSync({
+      "connections/followers_and_following/followers_1.json": strToU8(
+        JSON.stringify({
+          relationships_followers: [
+            { title: "creator_1", string_list_data: [{ value: "", href: "https://www.instagram.com/creator_1", timestamp: 1730000000 }] },
+          ],
+        })
+      ),
+      "connections/followers_and_following/followers_2.json": strToU8(
+        JSON.stringify([
+          { string_list_data: [{ value: "creator_2", href: "https://www.instagram.com/creator_2", timestamp: 1730000100 }] },
+        ])
+      ),
+      "connections/followers_and_following/following.json": strToU8(
+        JSON.stringify([
+          { title: "creator_1", string_list_data: [{ href: "https://www.instagram.com/_u/creator_1", timestamp: 1730000000 }] },
+          { title: "big_brand", string_list_data: [{ href: "https://www.instagram.com/_u/big_brand", timestamp: 1730000200 }] },
+        ])
+      ),
+      "connections/followers_and_following/following_hashtags.json": strToU8(
+        JSON.stringify({ relationships_following_hashtags: [{ string_list_data: [{ value: "design" }] }] })
+      ),
+      "your_instagram_activity/content/posts_1.json": strToU8(
+        JSON.stringify([
+          {
+            title: mojibakeCoffee,
+            media: [{ uri: "media/posts/p1.jpg", creation_timestamp: 1765000000, title: "" }],
+          },
+        ])
+      ),
+      "your_instagram_activity/messages/e2ee_cutover/thread_a/message_1.json": strToU8(
+        JSON.stringify({
+          participants: [{ name: "Me" }, { name: "creator_1" }],
+          messages: [{ timestamp_ms: 1765000000000, content: "ULTRA SECRET E2EE" }],
+        })
+      ),
+      "your_instagram_activity/messages/archived_threads/thread_b/message_1.json": strToU8(
+        JSON.stringify({
+          participants: [{ name: "Me" }, { name: "creator_2" }],
+          messages: [{ timestamp_ms: 1765000001000, content: "ULTRA SECRET ARCHIVED" }],
+        })
+      ),
+    });
+
+    const res = parseInstagramZipBytes(zip);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.data.followers).toHaveLength(2);
+    expect(res.data.following).toHaveLength(2);
+    expect(res.data.media[0]?.caption).toContain("☕");
+    expect(res.data.activity.messagesCount).toBe(2);
+    expect(res.data.activity.messageThreads).toBe(2);
+    expect(JSON.stringify(res.data)).not.toContain("ULTRA SECRET");
+  });
+
+  it("Account C: handles minimal account with only followers/following gracefully", () => {
+    const zip = zipSync({
+      "connections/followers_and_following/followers_1.json": strToU8(
+        JSON.stringify([{ string_list_data: [{ value: "solo_friend", timestamp: 1700000000 }] }])
+      ),
+      "connections/followers_and_following/following.json": strToU8(
+        JSON.stringify({
+          relationships_following: [{ string_list_data: [{ value: "solo_friend", timestamp: 1700000000 }] }],
+        })
+      ),
+    });
+    const res = parseInstagramZipBytes(zip);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const friends = computeFriendshipScores(res.data.interactions, res.data.followers, res.data.following);
+    expect(friends.source).toBe("relationships_only");
+    expect(friends.items).toHaveLength(1);
+  });
+
+  it("Account D: ignores unknown Meta fields and isolates bad JSON safely", () => {
+    const zip = zipSync({
+      "connections/followers_and_following/followers_1.json": strToU8(
+        JSON.stringify([
+          {
+            title: "known_user",
+            future_meta_field: { nested: [1, 2, 3] },
+            string_list_data: [{ value: "known_user", timestamp: 1700000000, extra_flag: true }],
+          },
+        ])
+      ),
+      "your_instagram_activity/likes/liked_posts.json": strToU8("{corrupt likes file"),
+    });
+    const res = parseInstagramZipBytes(zip);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.data.followers.map((a) => a.username)).toEqual(["known_user"]);
+    expect(res.data.skippedFiles).toHaveLength(1);
+  });
 });

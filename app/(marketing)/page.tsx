@@ -60,8 +60,12 @@ export default function LandingPage() {
           {/* Right flagship graphite sketch — responsive & strictly in bounds */}
           <ScrollParallax speed={-0.04} className="hero-enter-delay sketch-blend-wrap relative flex w-full items-center justify-center">
             <img
-              src="/sketches/hero-camera-pink.jpg"
+              src="/sketches/hero-camera-pink.webp"
               alt="Dramatic graphite pencil sketch of a bold tilted 3D camera emblem with glowing Instagram pink, coral, and violet light radiating through its shattered cracks and lens core"
+              fetchPriority="high"
+              decoding="async"
+              width={680}
+              height={510}
               className="sketch-art-color w-full max-w-[340px] sm:max-w-[520px] lg:max-w-[680px] scale-100 lg:scale-[1.12] h-auto object-contain"
             />
           </ScrollParallax>
@@ -119,8 +123,12 @@ export default function LandingPage() {
 
           <ScrollParallax speed={-0.04} className="sketch-blend-wrap mt-4">
             <img
-              src="/sketches/orbit-together.jpg"
+              src="/sketches/orbit-together.webp"
               alt="Expressive graphite pencil sketch of a creator on a floating shard looking up at a crosshatched globe ringed with camera, photo, and envelope icons"
+              loading="lazy"
+              decoding="async"
+              width={896}
+              height={504}
               className="sketch-art sketch-art-match mx-auto w-full max-w-4xl object-contain"
             />
           </ScrollParallax>

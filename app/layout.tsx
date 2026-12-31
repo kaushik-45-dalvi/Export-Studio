@@ -46,7 +46,7 @@ export const metadata: Metadata = {
       "Drop your official Instagram JSON export ZIP to see unfollowers, media, and posting stats locally. 0 bytes uploaded.",
     images: [
       {
-        url: "/sketches/hero-camera-pink.jpg",
+        url: "/sketches/hero-camera-pink.webp",
         width: 1200,
         height: 900,
         alt: "Export Studio — Private Instagram Data Export Analyzer",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     title: "Export Studio — Private Instagram Data Export Analyzer",
     description:
       "No password, no uploads. Analyze your Instagram JSON export ZIP locally in your browser.",
-    images: ["/sketches/hero-camera-pink.jpg"],
+    images: ["/sketches/hero-camera-pink.webp"],
   },
   manifest: "/manifest.json",
   appleWebApp: {

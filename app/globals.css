@@ -7,8 +7,8 @@
   --bg-elevated: #ffffff;
   --bg-muted: #f7f7f7;
   --ink-primary: #141414;
-  --ink-soft: #6e6e6e;
-  --ink-faint: #a1a1a1;
+  --ink-soft: #595959;
+  --ink-faint: #666666;
   --dot-color: rgba(20, 20, 20, 0.06);
   --rule-color: rgba(20, 20, 20, 0.12);
   --highlight-rose: rgba(225, 48, 108, 0.08);
@@ -21,8 +21,8 @@
   --bg-elevated: #161618;
   --bg-muted: #1e1e21;
   --ink-primary: #f3f3f3;
-  --ink-soft: #9e9e9e;
-  --ink-faint: #666666;
+  --ink-soft: #b8b8b8;
+  --ink-faint: #9e9e9e;
   --dot-color: rgba(255, 255, 255, 0.06);
   --rule-color: rgba(255, 255, 255, 0.12);
   --highlight-rose: rgba(225, 48, 108, 0.18);
@@ -224,24 +224,22 @@ select.sketch-input {
   background: var(--ink-faint);
 }
 
-/* Gentle hero load entrance */
+/* Subtle hero entrance without delaying First/Largest Contentful Paint */
 @keyframes hero-fade-up {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
 .hero-enter {
-  animation: hero-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-enter-delay {
-  animation: hero-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  animation: hero-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 
 /* Reduced motion support (NFR-ACC-03) */
