@@ -6,6 +6,7 @@ import {
   SketchReveal,
   SketchShard,
 } from "@/components/sketch-svg";
+import { ShareSiteButton } from "@/components/share-site-button";
 
 export default function LandingPage() {
   return (
@@ -45,12 +46,14 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-mono text-ink-faint">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs font-mono text-ink-faint">
               <span>No login ever</span>
               <span>·</span>
-              <span>Web Worker streaming</span>
+              <span>0 B uploaded</span>
               <span>·</span>
-              <span>Offline PWA</span>
+              <Link href="/app/import" className="text-ink underline underline-offset-4 hover:text-ink-soft">
+                Try live demo →
+              </Link>
             </div>
           </div>
 
@@ -278,20 +281,15 @@ export default function LandingPage() {
             <p className="mx-auto max-w-md text-sm text-ink-soft leading-relaxed">
               No account required. Try the built-in sample ZIPs in one click or drop your own Instagram JSON archive.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3 pt-1">
               <Link
                 href="/app/import"
-                className="sketch-btn bg-ink px-7 py-3 text-sm text-paper"
+                className="sketch-btn bg-ink px-7 py-3 text-sm text-paper w-full sm:w-auto"
               >
                 Open Import Studio
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link
-                href="/guide"
-                className="sketch-btn bg-paper px-6 py-3 text-sm text-ink border-ink/25 hover:border-ink"
-              >
-                Read the Guide
-              </Link>
+              <ShareSiteButton className="w-full sm:w-auto" />
             </div>
           </div>
         </SketchReveal>

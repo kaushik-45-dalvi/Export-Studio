@@ -7,6 +7,7 @@ import { Share2, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { ShareCardPreview } from "@/components/share-card-preview";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
+import { ShareSiteButton } from "@/components/share-site-button";
 import { db } from "@/lib/db/dexie";
 import type { PostingStats } from "@/lib/parsers";
 
@@ -77,6 +78,14 @@ export default function SharePage() {
           likesGiven={active.counts.likesGiven}
           peakDay={peakDay}
         />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/15 bg-paper-muted/40 p-4">
+          <div className="text-xs text-ink-soft">
+            <p className="font-semibold text-ink">Love your recap? Invite friends to try it privately.</p>
+            <p className="mt-0.5">No password required · 100% browser-only.</p>
+          </div>
+          <ShareSiteButton label="Share Export Studio" className="py-2 text-xs" />
+        </div>
 
         <DisclaimerBanner />
       </div>
