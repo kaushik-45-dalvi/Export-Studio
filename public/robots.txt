@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /guide
+Allow: /help
+Allow: /privacy
+Allow: /terms
+Disallow: /api/
+
+Sitemap: https://export-studio.web.app/sitemap.xml

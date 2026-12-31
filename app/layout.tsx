@@ -9,9 +9,57 @@ import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { FirebaseInit } from "@/components/firebase-init";
 
 export const metadata: Metadata = {
-  title: "Export Studio — Local-First Instagram Export Analyzer",
+  metadataBase: new URL("https://export-studio.web.app"),
+  title: {
+    default: "Export Studio — Private Instagram Data Export Analyzer",
+    template: "%s | Export Studio",
+  },
   description:
-    "Analyze your own Instagram data export ZIP right in your browser. Zero uploads, no passwords, pencil-sketch clarity.",
+    "Analyze your official Instagram JSON data export ZIP directly in your browser. Find unfollowers, browse your own media, inspect activity stats, and create share cards with zero uploads and no login.",
+  keywords: [
+    "instagram data export analyzer",
+    "unfollowers tracker no password",
+    "instagram json export viewer",
+    "not following back checker safe",
+    "local instagram analytics",
+    "instagram export studio",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    url: "https://export-studio.web.app",
+    siteName: "Export Studio",
+    title: "Export Studio — Private Instagram Data Export Analyzer",
+    description:
+      "Drop your official Instagram JSON export ZIP to see unfollowers, media, and posting stats locally. 0 bytes uploaded.",
+    images: [
+      {
+        url: "/sketches/hero-camera-pink.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Export Studio — Private Instagram Data Export Analyzer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Export Studio — Private Instagram Data Export Analyzer",
+    description:
+      "No password, no uploads. Analyze your Instagram JSON export ZIP locally in your browser.",
+    images: ["/sketches/hero-camera-pink.jpg"],
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
