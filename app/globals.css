@@ -1,0 +1,278 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-paper: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-muted: #f7f7f7;
+  --ink-primary: #141414;
+  --ink-soft: #6e6e6e;
+  --ink-faint: #a1a1a1;
+  --dot-color: rgba(20, 20, 20, 0.06);
+  --rule-color: rgba(20, 20, 20, 0.12);
+  --highlight-rose: rgba(225, 48, 108, 0.08);
+  --highlight-amber: rgba(245, 158, 11, 0.1);
+  --highlight-violet: rgba(131, 58, 180, 0.08);
+}
+
+.dark {
+  --bg-paper: #0e0e0f;
+  --bg-elevated: #161618;
+  --bg-muted: #1e1e21;
+  --ink-primary: #f3f3f3;
+  --ink-soft: #9e9e9e;
+  --ink-faint: #666666;
+  --dot-color: rgba(255, 255, 255, 0.06);
+  --rule-color: rgba(255, 255, 255, 0.12);
+  --highlight-rose: rgba(225, 48, 108, 0.18);
+  --highlight-amber: rgba(245, 158, 11, 0.16);
+  --highlight-violet: rgba(131, 58, 180, 0.18);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+  }
+
+  body {
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #e1306c;
+    outline-offset: 2px;
+  }
+}
+
+/* Blend pure-white graphite sketch images seamlessly onto paper / dark canvas */
+.sketch-art {
+  mix-blend-mode: multiply;
+  user-select: none;
+  pointer-events: none;
+}
+
+.dark .sketch-art {
+  filter: invert(1) grayscale(1) contrast(1.18);
+  mix-blend-mode: screen;
+}
+
+/* Preserve IG pink/coral/violet glow in dark mode (invert + hue-rotate 180deg keeps pink pink and black invisible!) */
+.sketch-art-color {
+  mix-blend-mode: multiply;
+  user-select: none;
+  pointer-events: none;
+  filter: contrast(1.06) brightness(1.03);
+}
+
+.dark .sketch-art-color {
+  filter: invert(1) hue-rotate(180deg) contrast(1.16) saturate(1.25);
+  mix-blend-mode: screen;
+}
+
+/* Match tonal weight of secondary sketch to the bold charcoal hero sketch without tinting pure white */
+.sketch-art-match {
+  filter: grayscale(1) contrast(1.3) brightness(1.08);
+}
+
+.dark .sketch-art-match {
+  filter: invert(1) grayscale(1) contrast(1.38) brightness(1.04);
+  mix-blend-mode: screen;
+}
+
+/* Wrapper helper so blend modes don't get trapped by transform stacking contexts */
+.sketch-blend-wrap {
+  mix-blend-mode: multiply;
+}
+
+.dark .sketch-blend-wrap {
+  mix-blend-mode: screen;
+}
+
+/* Subtle Instagram-inspired accent gradient (used sparingly) */
+.ig-pencil-gradient {
+  background-image: linear-gradient(125deg, #141414 0%, #2a2a2a 100%);
+}
+
+.ig-accent-gradient {
+  background-image: linear-gradient(125deg, #f59e0b 0%, #f77737 35%, #e1306c 70%, #833ab4 100%);
+}
+
+.ig-pencil-text {
+  color: var(--ink-soft);
+}
+
+.ig-story-ring {
+  padding: 2px;
+  background-image: linear-gradient(135deg, #f59e0b, #f77737, #e1306c, #833ab4);
+  border-radius: 9999px;
+}
+
+/* Minimal hand-drawn graphite surfaces (clean hairline, generous whitespace) */
+.sketch-card {
+  background-color: var(--bg-elevated);
+  border: 1.5px solid var(--ink-primary);
+  border-radius: 16px 20px 17px 19px / 18px 16px 20px 17px;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.sketch-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.25);
+}
+
+.sketch-card-static {
+  background-color: var(--bg-elevated);
+  border: 1.5px solid var(--rule-color);
+  border-radius: 16px 20px 17px 19px / 18px 16px 20px 17px;
+}
+
+.sketch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border: 1.5px solid var(--ink-primary);
+  border-radius: 9999px;
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+.sketch-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.sketch-btn:active:not(:disabled) {
+  transform: translateY(0px);
+}
+
+.sketch-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sketch-input {
+  background-color: var(--bg-elevated);
+  border: 1.5px solid var(--rule-color);
+  border-radius: 9999px;
+  color: var(--ink-primary);
+  transition: border-color 150ms ease;
+}
+
+textarea.sketch-input {
+  border-radius: 14px;
+}
+
+select.sketch-input {
+  border-radius: 10px;
+  padding-right: 1.75rem;
+}
+
+.sketch-input:focus {
+  outline: none;
+  border-color: var(--ink-primary);
+}
+
+/* Soft highlighter replacements */
+.marker-amber {
+  color: var(--ink-soft);
+}
+
+.marker-rose {
+  color: #e1306c;
+}
+
+/* Delicate graphite hairline divider */
+.pencil-rule {
+  border: 0;
+  height: 1px;
+  background-image: linear-gradient(to right, var(--ink-faint) 40%, transparent 60%);
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+}
+
+/* Subtle crosshatch texture for empty media frames */
+.crosshatch-bg {
+  background-image:
+    repeating-linear-gradient(-45deg, transparent, transparent 7px, var(--rule-color) 7px, var(--rule-color) 8px),
+    repeating-linear-gradient(45deg, transparent, transparent 11px, var(--rule-color) 11px, var(--rule-color) 12px);
+}
+
+/* Crisp custom scrollbars matching monochrome paper/graphite theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rule-color);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-faint);
+}
+
+/* Gentle hero load entrance */
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: hero-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-enter-delay {
+  animation: hero-fade-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+/* Reduced motion support (NFR-ACC-03) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean monochrome print stylesheet for PDF report export */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .sketch-card-static,
+  .sketch-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #222222 !important;
+  }
+}

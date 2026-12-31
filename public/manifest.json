@@ -1,0 +1,42 @@
+{
+  "name": "Export Studio — Local IG Analyzer",
+  "short_name": "Export Studio",
+  "description": "Local-first Instagram export analyzer — nothing leaves your device.",
+  "start_url": "/app/import",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#141414",
+  "categories": ["utilities", "social", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Import ZIP",
+      "short_name": "Import",
+      "url": "/app/import"
+    },
+    {
+      "name": "Followers",
+      "short_name": "Followers",
+      "url": "/app/followers"
+    },
+    {
+      "name": "Stats & Heatmap",
+      "short_name": "Stats",
+      "url": "/app/stats"
+    },
+    {
+      "name": "Share Cards",
+      "short_name": "Share",
+      "url": "/app/share"
+    }
+  ]
+}

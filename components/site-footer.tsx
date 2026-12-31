@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { SketchStudioLogo } from "./sketch-svg";
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-24 border-t border-ink/10 bg-paper">
+      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+        <div className="grid gap-10 md:grid-cols-3">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <SketchStudioLogo className="w-6 h-6" />
+              <span className="text-base font-bold tracking-tight">
+                Export <span className="font-normal text-ink-soft">Studio</span>
+              </span>
+            </div>
+            <p className="text-sm text-ink-soft max-w-xs leading-relaxed">
+              Local-first Instagram export analysis. Hand-sketched clarity, zero server uploads.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-6 text-sm">
+            <div className="space-y-2.5">
+              <h3 className="font-semibold text-ink">Studio</h3>
+              <ul className="space-y-2 text-ink-soft">
+                <li><Link href="/app/import" className="hover:text-ink transition-colors">Import ZIP</Link></li>
+                <li><Link href="/app/followers" className="hover:text-ink transition-colors">Followers</Link></li>
+                <li><Link href="/app/media" className="hover:text-ink transition-colors">Media</Link></li>
+                <li><Link href="/app/stats" className="hover:text-ink transition-colors">Stats</Link></li>
+                <li><Link href="/app/share" className="hover:text-ink transition-colors">Share Card</Link></li>
+              </ul>
+            </div>
+            <div className="space-y-2.5">
+              <h3 className="font-semibold text-ink">Info</h3>
+              <ul className="space-y-2 text-ink-soft">
+                <li><Link href="/guide" className="hover:text-ink transition-colors">Export Guide</Link></li>
+                <li><Link href="/help" className="hover:text-ink transition-colors">Help &amp; FAQ</Link></li>
+                <li><Link href="/privacy" className="hover:text-ink transition-colors">Privacy</Link></li>
+                <li><Link href="/terms" className="hover:text-ink transition-colors">Terms</Link></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="space-y-2 text-xs text-ink-soft leading-relaxed">
+            <p className="font-semibold text-ink">Non-Affiliation</p>
+            <p>
+              Export Studio is not affiliated with, endorsed by, or sponsored by Instagram or Meta. Users may only analyze their own official data export.
+            </p>
+          </div>
+        </div>
+
+        <hr className="pencil-rule my-10" />
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-ink-faint">
+          <span>© {new Date().getFullYear()} Export Studio</span>
+          <span>Browser-only parsing · Web Workers &amp; IndexedDB</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
