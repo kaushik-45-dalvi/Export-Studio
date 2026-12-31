@@ -250,27 +250,37 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 {
-                  title: "Instagram Wrapped",
-                  desc: "Yearly summaries turned into a 6-slide 9:16 Story deck with zero third-party usernames.",
+                  title: "Mystery Reveal & Roast Card",
+                  desc: "8-step reveal with 12 data-driven archetypes, seeded roast lines (plus Soften it), and 9:16 / 1:1 PNG cards.",
                   href: "/app/wrapped",
                 },
                 {
-                  title: "Discover & Personality",
-                  desc: "Your data-driven creator archetype plus private Friendship Score ranked locally.",
-                  href: "/app/discover",
+                  title: "Group Wrapped over P2P",
+                  desc: "Compare aggregate stats with 2–6 friends over encrypted WebRTC. Zero exports uploaded, no IG handles shared.",
+                  href: "/app/group",
                 },
                 {
-                  title: "Time Machine",
-                  desc: "On This Day throwbacks, your very first post, and a searchable year-by-year timeline.",
+                  title: "First Post Throwback",
+                  desc: "Earliest post, reel, and story with elapsed time, mini timeline, blur-faces reminder, and EXIF stripping.",
                   href: "/app/memories",
                 },
                 {
                   title: "Followers & Unfollowers",
-                  desc: "Not following back, fans, mutuals, and snapshot diffs. Virtualized for 50k+ rows.",
+                  desc: "Not following back, fans, mutuals, and snapshot diffs. Virtualized for 50k+ rows with safe CSV export.",
                   href: "/app/followers",
+                },
+                {
+                  title: "Aura Score & Friendship Rank",
+                  desc: "Private Aura Score, Green/Red Flags, and local Friendship Score rankings that never appear on share cards.",
+                  href: "/app/discover",
+                },
+                {
+                  title: "Own Media & Activity Stats",
+                  desc: "Browse and bulk-ZIP your own media, inspect posting heatmaps, and query your archive offline.",
+                  href: "/app/media",
                 },
               ].map((f) => (
                 <Link
@@ -297,7 +307,7 @@ export default function LandingPage() {
               Ready to inspect your <span className="text-ink-soft">export?</span>
             </h2>
             <p className="mx-auto max-w-md text-sm text-ink-soft leading-relaxed">
-              No account required. Try the built-in sample ZIPs in one click or drop your own Instagram JSON archive.
+              One ZIP unlocks your Mystery Reveal, Roast Card, Group Wrapped, First Post Throwback, and unfollower diffs — all inside your browser.
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3 pt-1">
               <Link

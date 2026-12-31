@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -16,13 +16,21 @@ import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { saveImportToDB } from "@/lib/db/dexie";
 import { createSyntheticExportZip } from "@/lib/fixtures/synthetic";
 import { registerSessionZip } from "@/lib/zip/extract-media";
+import { computeRelationships } from "@/lib/compare/followers";
+import { computeCaptionInsights } from "@/lib/analytics/insights";
+import { buildArchetypeStatsInput, evaluateArchetype } from "@/lib/archetypes";
+import { buildThrowbackSummary, formatElapsedTime } from "@/lib/throwback";
 import type { ParsedExportResult } from "@/lib/parsers";
 import type { WorkerOutMessage } from "@/lib/workers/parse.worker";
+
+function defaultSnapshotLabel(): string {
+  return new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
 
 export default function ImportPage() {
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [label, setLabel] = useState("Dec 2026");
+  const [label, setLabel] = useState(defaultSnapshotLabel);
   const [sessionOnly, setSessionOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{
@@ -147,6 +155,38 @@ export default function ImportPage() {
     setLabel(sampleLabel);
     startParse(sampleFile, sampleLabel);
   };
+
+  // Instant post-upload teaser calculated purely from the newly parsed ZIP
+  const instantPreview = useMemo(() => {
+    if (!summary) return null;
+    const p = summary.parsed;
+    const rel = computeRelationships(p.followers, p.following);
+    const captions = computeCaptionInsights(p.media);
+    const arch = evaluateArchetype(
+      buildArchetypeStatsInput({
+        media: p.media,
+        activity: p.activity,
+        followers: p.followers.length,
+        following: p.following.length,
+        mutuals: rel.mutuals.length,
+        avgCaptionLength: captions.avgLength,
+      })
+    );
+    const tb = buildThrowbackSummary(p.media);
+    return {
+      rel,
+      arch,
+      earliest: tb.earliestPost ?? tb.earliestReel ?? tb.earliestStory,
+      hasFollowers: p.followers.length > 0,
+      hasFollowing: p.following.length > 0,
+      hasMedia: p.media.length > 0,
+      hasActivity:
+        p.activity.likesGiven > 0 ||
+        p.activity.commentsMade > 0 ||
+        p.activity.savedItems > 0 ||
+        p.activity.messagesCount > 0,
+    };
+  }, [summary]);
 
   return (
     <AppShell
@@ -282,6 +322,72 @@ export default function ImportPage() {
               ))}
             </div>
 
+            {instantPreview && (
+              <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+                {/* Instant archetype & first-post teaser */}
+                <div className="rounded-2xl border border-ink/15 bg-paper-muted/45 p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
+                      Instant Highlight · Your Archetype
+                    </span>
+                    <span className="rounded-full border border-ink/20 bg-paper px-2.5 py-0.5 font-mono text-[10px] text-ink-soft">
+                      {instantPreview.arch.rarity} · built-in thresholds
+                    </span>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                    {instantPreview.arch.name}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-ink-soft leading-relaxed">
+                    {instantPreview.arch.howIGotThis}
+                  </p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 pt-2 border-t border-dashed border-ink/15 text-xs font-mono text-ink-soft">
+                    <span>Not following back: <strong className="text-ink">{instantPreview.rel.notFollowingBack.length}</strong></span>
+                    <span>Fans: <strong className="text-ink">{instantPreview.rel.fans.length}</strong></span>
+                    <span>Mutuals: <strong className="text-ink">{instantPreview.rel.mutuals.length}</strong></span>
+                    {instantPreview.earliest?.takenAt && (
+                      <span>
+                        First upload:{" "}
+                        <strong className="text-ink">
+                          {instantPreview.earliest.takenAt.slice(0, 10)} ({formatElapsedTime(instantPreview.earliest.takenAt)})
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* ZIP health checklist */}
+                <div className="rounded-2xl border border-dashed border-ink/20 bg-paper p-5 space-y-2.5 text-xs">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
+                    ZIP Coverage Check
+                  </p>
+                  {[
+                    { ok: instantPreview.hasFollowers, label: "Followers list" },
+                    { ok: instantPreview.hasFollowing, label: "Following list" },
+                    { ok: instantPreview.hasMedia, label: "Posts / Reels / Stories" },
+                    { ok: instantPreview.hasActivity, label: "Likes, comments, saved & DM counts" },
+                  ].map((row) => (
+                    <div key={row.label} className="flex items-center justify-between gap-2">
+                      <span className={row.ok ? "text-ink font-medium" : "text-ink-faint"}>
+                        {row.label}
+                      </span>
+                      <span className="font-mono text-[11px] text-ink-soft">
+                        {row.ok ? "Ready" : "Not in ZIP"}
+                      </span>
+                    </div>
+                  ))}
+                  {(!instantPreview.hasMedia || !instantPreview.hasActivity) && (
+                    <p className="pt-1.5 text-[11px] text-ink-faint leading-snug">
+                      Missing folders? Partial exports work fine — see the{" "}
+                      <Link href="/guide" className="underline underline-offset-2 text-ink">
+                        export guide
+                      </Link>{" "}
+                      to include more next time.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
             {summary.parsed.skippedFiles.length > 0 && (
               <div className="rounded-xl border border-dashed border-sketch-amber bg-paper-muted/60 p-3 text-xs text-ink-soft">
                 <p className="font-semibold text-ink">
@@ -297,21 +403,24 @@ export default function ImportPage() {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3">
-              <Link href="/app/wrapped" className="sketch-btn bg-ink px-4 py-2.5 text-sm text-paper">
-                Open Wrapped <ArrowRight className="h-4 w-4" />
+            <div className="flex flex-wrap gap-2.5">
+              <Link href="/app/wrapped/?reveal=1" className="sketch-btn bg-ink px-5 py-2.5 text-sm text-paper">
+                Reveal my year <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/app/discover" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
-                Discover
+                Roast &amp; Aura
               </Link>
               <Link href="/app/memories" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
-                Time Machine
+                First Post Throwback
+              </Link>
+              <Link href="/app/group" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
+                Start a Group
               </Link>
               <Link href="/app/followers" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
-                Followers
+                Unfollowers ({instantPreview?.rel.notFollowingBack.length ?? 0})
               </Link>
-              <Link href="/app/stats" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
-                Stats
+              <Link href="/app/media" className="sketch-btn bg-paper-elevated px-4 py-2.5 text-sm">
+                Own Media
               </Link>
             </div>
           </div>

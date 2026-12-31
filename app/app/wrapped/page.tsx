@@ -73,6 +73,18 @@ export default function WrappedPage() {
     }
   }, [imports, selectedId]);
 
+  // Auto-open Mystery Reveal when arriving from Import Studio via ?reveal=1
+  const autoOpenedRef = useRef(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || autoOpenedRef.current || imports.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reveal") === "1" && media.length + followers.length + following.length > 0) {
+      autoOpenedRef.current = true;
+      setRevealShowAll(false);
+      setRevealOpen(true);
+    }
+  }, [imports.length, media.length, followers.length, following.length]);
+
   useEffect(() => {
     if (!selectedId) return;
     Promise.all([

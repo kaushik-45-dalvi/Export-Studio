@@ -96,10 +96,14 @@ export function UploadZone({
           <span className="rounded-full border border-ink/15 bg-paper-muted/60 px-3 py-1">JSON format</span>
           <span className="rounded-full border border-ink/15 bg-paper-muted/60 px-3 py-1">Up to 2 GB</span>
           <span className="rounded-full border border-ink/15 bg-paper-muted/60 px-3 py-1">Web Worker local</span>
+          <span className="rounded-full border border-ink/15 bg-paper-muted/60 px-3 py-1">Partial ZIPs supported</span>
         </div>
 
-        <p className="mt-4 text-[11px] font-mono text-ink-faint">
-          Tip: Open DevTools → Network tab to verify 0 bytes are uploaded.
+        <p className="mt-3 text-[11px] font-mono text-ink-faint">
+          1 ZIP unlocks: Mystery Reveal · Roast Card · First Post Throwback · Unfollowers · Group Wrapped
+        </p>
+        <p className="mt-1.5 text-[11px] font-mono text-ink-faint">
+          Verify privacy anytime in DevTools → Network tab (0 bytes uploaded).
         </p>
       </div>
 
