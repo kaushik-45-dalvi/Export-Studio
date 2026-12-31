@@ -196,8 +196,13 @@ class RtdbRoomClient {
     ).catch(() => undefined);
   }
 
-  async deleteRoom(keepalive = false): Promise<void> {
-    await fetch(this.url(""), { method: "DELETE", keepalive }).catch(() => undefined);
+  async closeRoom(meta: RoomMeta): Promise<void> {
+    await fetch(this.url("/meta"), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...meta, locked: true, expiresAt: Date.now() }),
+      keepalive: true,
+    }).catch(() => undefined);
   }
 }
 
@@ -559,8 +564,8 @@ export class GroupPeerManager {
     Array.from(this.peers.keys()).forEach((id) => this.dropPeer(id));
 
     if (this.client) {
-      if (this.isHost) {
-        await this.client.deleteRoom(true);
+      if (this.isHost && this.meta) {
+        await this.client.closeRoom(this.meta);
       } else {
         await this.client.removeParticipant(this.peerId, true);
       }
