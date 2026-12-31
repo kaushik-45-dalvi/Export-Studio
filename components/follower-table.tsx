@@ -7,6 +7,7 @@ import Papa from "papaparse";
 import { ArrowUpDown, Download, ExternalLink, Search, Tag } from "lucide-react";
 import type { ParsedAccount } from "@/lib/parsers/followers";
 import { sanitizeCsvCell } from "@/lib/parsers/utils";
+import { isSafeInstagramUrl } from "@/lib/zip/reader";
 import { db, type AccountTagType } from "@/lib/db/dexie";
 
 const TAG_OPTIONS: Array<{ id: AccountTagType; label: string }> = [
@@ -253,15 +254,19 @@ export function FollowerTable({
                       {account.followedAt ? account.followedAt.slice(0, 10) : "—"}
                     </span>
 
-                    <a
-                      href={account.profileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-paper px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
-                    >
-                      Open
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
+                    {isSafeInstagramUrl(account.profileUrl) ? (
+                      <a
+                        href={account.profileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-paper px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
+                      >
+                        Open
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : (
+                      <span className="text-[11px] font-mono text-ink-faint">—</span>
+                    )}
                   </div>
                 );
               })}
