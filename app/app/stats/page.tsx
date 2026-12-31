@@ -6,7 +6,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { BarChart3, CalendarPlus, Hash, Lock, MessageSquareText, Printer, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { StatChart } from "@/components/stat-chart";
-import { db, type StoredMediaRecord } from "@/lib/db/dexie";
+import { db, type ImportRecord, type StoredMediaRecord } from "@/lib/db/dexie";
+const EMPTY_IMPORTS: ImportRecord[] = [];
 import {
   buildReminderIcs,
   computeCaptionInsights,
@@ -18,7 +19,7 @@ import { computeRelationships } from "@/lib/compare/followers";
 import type { ActivityCounts, PostingStats } from "@/lib/parsers";
 
 export default function StatsPage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
   const [selectedId, setSelectedId] = useState("");
   const [postingStats, setPostingStats] = useState<PostingStats | null>(null);
   const [activity, setActivity] = useState<ActivityCounts | null>(null);

@@ -21,7 +21,8 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
-import { db, type StoredMediaRecord } from "@/lib/db/dexie";
+import { db, type ImportRecord, type StoredMediaRecord } from "@/lib/db/dexie";
+const EMPTY_IMPORTS: ImportRecord[] = [];
 import { computeRelationships } from "@/lib/compare/followers";
 import {
   computeFriendshipScores,
@@ -38,7 +39,7 @@ import type { ParsedAccount } from "@/lib/parsers/followers";
 type FriendFilter = "all" | "inner" | "mutuals" | "dm";
 
 export default function DiscoverPage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
   const [selectedId, setSelectedId] = useState("");
   const [followers, setFollowers] = useState<ParsedAccount[]>([]);
   const [following, setFollowing] = useState<ParsedAccount[]>([]);

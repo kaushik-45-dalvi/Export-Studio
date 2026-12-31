@@ -8,11 +8,12 @@ import { AppShell } from "@/components/app-shell";
 import { ShareCardPreview } from "@/components/share-card-preview";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { ShareSiteButton } from "@/components/share-site-button";
-import { db } from "@/lib/db/dexie";
+import { db, type ImportRecord } from "@/lib/db/dexie";
+const EMPTY_IMPORTS: ImportRecord[] = [];
 import type { PostingStats } from "@/lib/parsers";
 
 export default function SharePage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
   const [selectedId, setSelectedId] = useState("");
   const [peakDay, setPeakDay] = useState("—");
 

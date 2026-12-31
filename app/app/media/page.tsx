@@ -7,11 +7,12 @@ import { AlertCircle, Image as ImageIcon, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { MediaGrid } from "@/components/media-grid";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
-import { db, type StoredMediaRecord } from "@/lib/db/dexie";
+import { db, type ImportRecord, type StoredMediaRecord } from "@/lib/db/dexie";
+const EMPTY_IMPORTS: ImportRecord[] = [];
 import { diffMediaBackups } from "@/lib/analytics/insights";
 
 export default function MediaPage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
   const [selectedId, setSelectedId] = useState("");
   const [items, setItems] = useState<StoredMediaRecord[]>([]);
   const [earlierItems, setEarlierItems] = useState<StoredMediaRecord[]>([]);

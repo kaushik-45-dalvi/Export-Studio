@@ -247,6 +247,17 @@ export default function LandingPage() {
                   <span>IG credentials</span>
                   <span>never asked</span>
                 </div>
+                <div className="pt-2 border-t border-dashed border-ink/12 flex items-center justify-between text-[11px]">
+                  <span className="text-ink-faint">Source &amp; threat model</span>
+                  <a
+                    href="https://github.com/kaushik-45-dalvi/Export-Studio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-ink underline underline-offset-4 hover:text-ink-soft"
+                  >
+                    Inspect on GitHub →
+                  </a>
+                </div>
               </div>
             </div>
 

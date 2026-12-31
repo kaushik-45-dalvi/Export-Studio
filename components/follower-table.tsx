@@ -8,7 +8,8 @@ import { ArrowUpDown, Download, ExternalLink, Search, Tag } from "lucide-react";
 import type { ParsedAccount } from "@/lib/parsers/followers";
 import { sanitizeCsvCell } from "@/lib/parsers/utils";
 import { isSafeInstagramUrl } from "@/lib/zip/reader";
-import { db, type AccountTagType } from "@/lib/db/dexie";
+import { db, type AccountTagRecord, type AccountTagType } from "@/lib/db/dexie";
+const EMPTY_TAGS: AccountTagRecord[] = [];
 
 const TAG_OPTIONS: Array<{ id: AccountTagType; label: string }> = [
   { id: "keep", label: "Keep" },
@@ -32,7 +33,7 @@ export function FollowerTable({
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const tagRows = useLiveQuery(() => db.account_tags.toArray(), []) ?? [];
+  const tagRows = useLiveQuery(() => db.account_tags.toArray(), [], EMPTY_TAGS);
   const tagMap = useMemo(() => {
     const map = new Map<string, AccountTagType>();
     for (const r of tagRows) map.set(r.username, r.tag);

@@ -20,7 +20,8 @@ import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { MysteryReveal, type RevealData } from "@/components/mystery-reveal";
 import { ShareSiteButton } from "@/components/share-site-button";
 import { SketchStudioLogo } from "@/components/sketch-svg";
-import { db, type StoredMediaRecord } from "@/lib/db/dexie";
+import { db, type ImportRecord, type StoredMediaRecord } from "@/lib/db/dexie";
+const EMPTY_IMPORTS: ImportRecord[] = [];
 import { computeRelationships } from "@/lib/compare/followers";
 import {
   computeVibeCheck,
@@ -48,7 +49,7 @@ const SLIDES = [
 ] as const;
 
 export default function WrappedPage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
   const [selectedId, setSelectedId] = useState("");
   const [year, setYear] = useState<string>("all");
   const [slideIdx, setSlideIdx] = useState(0);

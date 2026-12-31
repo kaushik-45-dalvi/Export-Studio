@@ -6,7 +6,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Calendar, Clock, Film, Image as ImageIcon, Search, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { ThrowbackStudio } from "@/components/throwback-studio";
-import { db, type StoredMediaRecord } from "@/lib/db/dexie";
+import { db, type ImportRecord, type StoredMediaRecord } from "@/lib/db/dexie";
+const EMPTY_IMPORTS: ImportRecord[] = [];
 import { buildTimeMachine } from "@/lib/analytics/studio";
 import type { MediaLike } from "@/lib/analytics/insights";
 import { extractMediaBlobFromSessionZip } from "@/lib/zip/extract-media";
@@ -17,7 +18,7 @@ const MONTHS = [
 ];
 
 export default function MemoriesPage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
   const [selectedId, setSelectedId] = useState("");
   const [items, setItems] = useState<StoredMediaRecord[]>([]);
   const [selectedYear, setSelectedYear] = useState<string>("all");

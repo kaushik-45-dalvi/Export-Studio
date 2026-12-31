@@ -9,7 +9,7 @@ Your official Instagram JSON ZIP is parsed inside a Web Worker and stored strict
 - **Group Wrapped over P2P (`/app/group`)**: 2–6 friends connect via DTLS-encrypted WebRTC data channels using Firebase Realtime Database strictly for SDP/ICE signaling (never stats). Includes 12-char room codes, 30-minute expiry, host **Lock Room**, explicit **Consent Preview**, strict `.strict()` Zod wire validation, live per-peer state, chemistry labels, playful awards, and PNG export.
 - **First Post Throwback (`/app/memories`)**: Earliest post, reel, and story options, `"X years Y months ago"`, mini timeline (first post, first year count, milestone, latest post), caption/username hide toggles, **"Blur faces"** reminder, canvas **EXIF/GPS stripping**, and graceful fallback when media bytes are missing.
 
-See [docs/privacy-notes.md](docs/privacy-notes.md) for exact data-handling details.
+See [docs/privacy-notes.md](docs/privacy-notes.md) for exact data-handling details and [docs/architecture.md](docs/architecture.md) for the trust-boundary diagram and threat model.
 
 ## Local Setup
 

@@ -6,14 +6,15 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { GitCompare, Upload, Users } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { FollowerTable } from "@/components/follower-table";
-import { db } from "@/lib/db/dexie";
+import { db, type ImportRecord } from "@/lib/db/dexie";
+const EMPTY_IMPORTS: ImportRecord[] = [];
 import { compareFollowerSnapshots, computeRelationships } from "@/lib/compare/followers";
 import type { ParsedAccount } from "@/lib/parsers/followers";
 
 type TabKey = "not_back" | "fans" | "mutuals" | "compare";
 
 export default function FollowersPage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
   const [selectedId, setSelectedId] = useState<string>("");
   const [compareFromId, setCompareFromId] = useState<string>("");
   const [activeTab, setActiveTab] = useState<TabKey>("not_back");

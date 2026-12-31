@@ -546,7 +546,6 @@ export function computeVibeCheck(params: {
   personalityTitle: string;
 }): VibeCheckResult {
   const { followers, following, mutuals, notFollowingBack, media, activity, personalityTitle } = params;
-  const posts = media.filter((m) => m.type === "post").length;
   const reels = media.filter((m) => m.type === "reel").length;
   const stories = media.filter((m) => m.type === "story").length;
   const totalMedia = media.length;

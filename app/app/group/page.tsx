@@ -24,7 +24,8 @@ import {
   GroupCardView,
   type CardAspect,
 } from "@/components/studio-cards";
-import { db, type StoredMediaRecord } from "@/lib/db/dexie";
+import { db, type ImportRecord, type StoredMediaRecord } from "@/lib/db/dexie";
+const EMPTY_IMPORTS: ImportRecord[] = [];
 import { computeRelationships } from "@/lib/compare/followers";
 import { computeCaptionInsights } from "@/lib/analytics/insights";
 import { buildArchetypeStatsInput, evaluateArchetype } from "@/lib/archetypes";
@@ -50,7 +51,7 @@ import type { ParsedAccount } from "@/lib/parsers/followers";
 type LobbyMode = "choose" | "consent" | "room";
 
 export default function GroupWrappedPage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
   const [selectedId, setSelectedId] = useState("");
   const [media, setMedia] = useState<StoredMediaRecord[]>([]);
   const [followers, setFollowers] = useState<ParsedAccount[]>([]);
