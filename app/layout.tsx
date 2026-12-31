@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { ScrollProgressPencil } from "@/components/sketch-svg";
 import { CommandPalette } from "@/components/command-palette";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { FirebaseInit } from "@/components/firebase-init";
 
 export const metadata: Metadata = {
   title: "Export Studio — Local-First Instagram Export Analyzer",
@@ -39,6 +40,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col font-sans antialiased">
         <ThemeProvider>
+          <FirebaseInit />
           <ScrollProgressPencil />
           <CommandPalette />
           <SiteHeader />

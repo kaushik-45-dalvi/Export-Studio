@@ -7,18 +7,18 @@ export function middleware(request: NextRequest) {
   // Allows self-hosted assets, blob: for local Web Workers / media previews / downloads,
   // and Stripe origins for billing only.
   const scriptSrc = isDev
-    ? "'self' 'unsafe-inline' 'unsafe-eval' blob:"
-    : "'self' 'unsafe-inline' blob:";
+    ? "'self' 'unsafe-inline' 'unsafe-eval' blob: https://www.googletagmanager.com"
+    : "'self' 'unsafe-inline' blob: https://www.googletagmanager.com";
 
   const cspHeader = [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    "img-src 'self' blob: data: https://*.google-analytics.com https://*.googletagmanager.com",
     "media-src 'self' blob:",
     "font-src 'self' data:",
     "worker-src 'self' blob:",
-    "connect-src 'self' https://api.stripe.com https://checkout.stripe.com",
+    "connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googleapis.com https://*.googletagmanager.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",

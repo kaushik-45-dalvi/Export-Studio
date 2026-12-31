@@ -19,6 +19,7 @@
     "dexie": "^4.0.10",
     "dexie-react-hooks": "^1.1.7",
     "fflate": "^0.8.2",
+    "firebase": "^13.5.1",
     "html-to-image": "^1.11.11",
     "jose": "^5.9.6",
     "lucide-react": "^0.460.0",
