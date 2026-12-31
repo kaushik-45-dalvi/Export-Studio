@@ -5,6 +5,9 @@ import { z } from "zod";
  * Unknown fields are ignored safely. Message text is never parsed.
  */
 
+const MAX_LIST_ITEMS = 250_000;
+const MAX_MEDIA_ITEMS = 100_000;
+
 export const StringListItemSchema = z
   .object({
     href: z.string().max(1000).optional(),
@@ -16,16 +19,16 @@ export const StringListItemSchema = z
 export const FollowerEntrySchema = z
   .object({
     title: z.string().max(255).optional(),
-    media_list_data: z.array(z.unknown()).optional(),
-    string_list_data: z.array(StringListItemSchema).min(1),
+    media_list_data: z.array(z.unknown()).max(100).optional(),
+    string_list_data: z.array(StringListItemSchema).min(1).max(100),
   })
   .passthrough();
 
 export const FollowersFileSchema = z.union([
-  z.array(FollowerEntrySchema),
+  z.array(FollowerEntrySchema).max(MAX_LIST_ITEMS),
   z
     .object({
-      relationships_followers: z.array(FollowerEntrySchema),
+      relationships_followers: z.array(FollowerEntrySchema).max(MAX_LIST_ITEMS),
     })
     .passthrough(),
 ]);
@@ -33,10 +36,10 @@ export const FollowersFileSchema = z.union([
 export const FollowingFileSchema = z.union([
   z
     .object({
-      relationships_following: z.array(FollowerEntrySchema),
+      relationships_following: z.array(FollowerEntrySchema).max(MAX_LIST_ITEMS),
     })
     .passthrough(),
-  z.array(FollowerEntrySchema),
+  z.array(FollowerEntrySchema).max(MAX_LIST_ITEMS),
 ]);
 
 export const MediaItemSchema = z
@@ -50,13 +53,13 @@ export const MediaItemSchema = z
 
 export const PostEntrySchema = z
   .object({
-    media: z.array(MediaItemSchema).optional(),
+    media: z.array(MediaItemSchema).max(50).optional(),
     title: z.string().max(5000).optional(),
     creation_timestamp: z.number().finite().nonnegative().optional(),
   })
   .passthrough();
 
-export const PostsFileSchema = z.array(PostEntrySchema);
+export const PostsFileSchema = z.array(PostEntrySchema).max(MAX_MEDIA_ITEMS);
 
 export const ReelsFileSchema = z
   .object({
@@ -64,23 +67,24 @@ export const ReelsFileSchema = z
       .array(
         z
           .object({
-            media: z.array(MediaItemSchema).optional(),
+            media: z.array(MediaItemSchema).max(20).optional(),
           })
           .passthrough()
       )
+      .max(MAX_MEDIA_ITEMS)
       .optional(),
   })
   .passthrough();
 
 export const StoriesFileSchema = z
   .object({
-    ig_stories: z.array(MediaItemSchema).optional(),
+    ig_stories: z.array(MediaItemSchema).max(MAX_MEDIA_ITEMS).optional(),
   })
   .passthrough();
 
 export const LikedPostsFileSchema = z
   .object({
-    likes_media_likes: z.array(FollowerEntrySchema).optional(),
+    likes_media_likes: z.array(FollowerEntrySchema).max(MAX_LIST_ITEMS).optional(),
   })
   .passthrough();
 
@@ -96,22 +100,22 @@ export const CommentsEntrySchema = z
           .passthrough()
       )
       .optional(),
-    media_list_data: z.array(z.unknown()).optional(),
+    media_list_data: z.array(z.unknown()).max(100).optional(),
   })
   .passthrough();
 
 export const CommentsFileSchema = z.union([
-  z.array(CommentsEntrySchema),
+  z.array(CommentsEntrySchema).max(MAX_LIST_ITEMS),
   z
     .object({
-      comments_media_comments: z.array(CommentsEntrySchema).optional(),
+      comments_media_comments: z.array(CommentsEntrySchema).max(MAX_LIST_ITEMS).optional(),
     })
     .passthrough(),
 ]);
 
 export const SavedPostsFileSchema = z
   .object({
-    saved_saved_media: z.array(z.unknown()).optional(),
+    saved_saved_media: z.array(z.unknown()).max(MAX_LIST_ITEMS).optional(),
   })
   .passthrough();
 
@@ -121,7 +125,10 @@ export const SavedPostsFileSchema = z
  */
 export const MessageThreadMetaSchema = z
   .object({
-    participants: z.array(z.object({ name: z.string().optional() }).passthrough()).optional(),
+    participants: z
+      .array(z.object({ name: z.string().max(255).optional() }).passthrough())
+      .max(500)
+      .optional(),
     messages: z
       .array(
         z
@@ -130,6 +137,7 @@ export const MessageThreadMetaSchema = z
           })
           .strip()
       )
+      .max(MAX_LIST_ITEMS)
       .optional(),
   })
   .strip();

@@ -29,6 +29,7 @@ import {
   computeVibeCheck,
 } from "@/lib/analytics/studio";
 import { sanitizeCsvCell } from "@/lib/parsers/utils";
+import { isSafeInstagramUrl } from "@/lib/zip/reader";
 import type { ActivityCounts, InteractionEntry } from "@/lib/parsers";
 import type { ParsedAccount } from "@/lib/parsers/followers";
 
@@ -501,7 +502,7 @@ export default function DiscoverPage() {
                       </div>
                     </div>
 
-                    {friend.profileUrl && (
+                    {friend.profileUrl && isSafeInstagramUrl(friend.profileUrl) && (
                       <a
                         href={friend.profileUrl}
                         target="_blank"

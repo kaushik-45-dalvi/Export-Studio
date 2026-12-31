@@ -1,4 +1,4 @@
-const CACHE_NAME = "export-studio-v4";
+const CACHE_NAME = "export-studio-v5";
 const SHELL_URLS = ["/", "/guide/", "/help/", "/privacy/", "/terms/", "/app/import/", "/app/followers/", "/app/discover/", "/app/memories/", "/app/wrapped/", "/app/media/", "/app/stats/", "/app/share/", "/app/data/"];
 
 self.addEventListener("install", (event) => {
@@ -27,7 +27,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response.ok) {
+        if (response.ok && response.type === "basic") {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => undefined);
         }

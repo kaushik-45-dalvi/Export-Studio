@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { isPayloadTooLarge } from "@/lib/security/server";
+import {
+  checkRateLimit,
+  isPayloadTooLarge,
+  rateLimitExceededResponse,
+} from "@/lib/security/server";
 
 /**
  * SEC-PAY-02: Verifies Stripe webhook signatures on the raw request body
- * with strict payload-size bounds.
+ * with rate limiting and strict payload-size bounds.
  */
 export async function POST(req: NextRequest) {
+  const limit = checkRateLimit(req, "stripe-webhook", 120, 60_000);
+  if (!limit.allowed) {
+    return rateLimitExceededResponse(limit.retryAfterSec);
+  }
+
   if (isPayloadTooLarge(req, 256 * 1024)) {
     return NextResponse.json({ error: "Payload too large." }, { status: 413 });
   }
@@ -50,5 +59,8 @@ export async function POST(req: NextRequest) {
       break;
   }
 
-  return NextResponse.json({ received: true, type: event.type });
+  return NextResponse.json(
+    { received: true },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

@@ -1,35 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CheckCircle2, Database, Trash2, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { db, deleteAllLocalData, deleteImportFromDB } from "@/lib/db/dexie";
-import { clearSessionZips } from "@/lib/zip/extract-media";
+import { clearSessionZips, removeSessionZip } from "@/lib/zip/extract-media";
 import { formatBytes } from "@/lib/zip/reader";
 
 export default function DataPage() {
   const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
   const [notice, setNotice] = useState<string | null>(null);
+  const [storageInfo, setStorageInfo] = useState<{ usage: number; quota: number } | null>(null);
+
+  const refreshStorage = () => {
+    if (typeof navigator === "undefined" || !navigator.storage?.estimate) return;
+    navigator.storage
+      .estimate()
+      .then((est) => {
+        if (typeof est.usage === "number" && typeof est.quota === "number") {
+          setStorageInfo({ usage: est.usage, quota: est.quota });
+        }
+      })
+      .catch(() => undefined);
+  };
+
+  useEffect(() => {
+    refreshStorage();
+  }, [imports.length]);
 
   const handleDeleteOne = async (id: string, label: string) => {
     if (!window.confirm(`Delete snapshot "${label}" from this device?`)) return;
     await deleteImportFromDB(id);
-    setNotice(`Deleted "${label}" from local IndexedDB.`);
+    removeSessionZip(id);
+    refreshStorage();
+    setNotice(`Deleted "${label}" from local IndexedDB and session memory.`);
   };
 
   const handleDeleteAll = async () => {
     if (
       !window.confirm(
-        "Delete ALL locally stored imports, Cache Storage, and session files? This cannot be undone."
+        "Delete ALL locally stored imports, tags, settings, Cache Storage, and session files? This cannot be undone."
       )
     ) {
       return;
     }
     await deleteAllLocalData();
     clearSessionZips();
-    setNotice("All local data, IndexedDB tables, and Cache Storage have been cleared.");
+    refreshStorage();
+    setNotice("All local data, IndexedDB tables, Cache Storage, and session files have been cleared.");
   };
 
   return (
@@ -46,9 +66,16 @@ export default function DataPage() {
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-mono text-ink-soft">
-            <Database className="h-4 w-4 text-sketch-rose" />
-            <span>{imports.length} stored snapshot(s)</span>
+          <div className="flex flex-wrap items-center gap-3 text-sm font-mono text-ink-soft">
+            <span className="inline-flex items-center gap-2">
+              <Database className="h-4 w-4 text-sketch-rose" />
+              {imports.length} stored snapshot(s)
+            </span>
+            {storageInfo && (
+              <span className="rounded-full border border-ink/15 bg-paper-muted px-2.5 py-0.5 text-[11px] text-ink-faint">
+                Browser storage: {formatBytes(storageInfo.usage)} used
+              </span>
+            )}
           </div>
 
           <div className="flex gap-2">
@@ -58,7 +85,6 @@ export default function DataPage() {
             </Link>
             <button
               type="button"
-              disabled={imports.length === 0}
               onClick={handleDeleteAll}
               className="sketch-btn bg-paper-elevated px-3.5 py-2 text-xs text-sketch-rose"
             >

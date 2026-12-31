@@ -73,7 +73,7 @@ export default function ImportPage() {
       });
     }, 65_000);
 
-    const chosenLabel = customLabel ?? label;
+    const chosenLabel = (customLabel ?? label).trim().slice(0, 80) || "Instagram Export";
 
     worker.onmessage = async (event: MessageEvent<WorkerOutMessage>) => {
       const msg = event.data;
@@ -164,6 +164,7 @@ export default function ImportPage() {
               id="import-label"
               type="text"
               value={label}
+              maxLength={80}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="e.g. Dec 2026"
               disabled={busy}

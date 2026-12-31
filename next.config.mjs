@@ -3,6 +3,7 @@ const isFirebaseExport = process.env.FIREBASE_EXPORT === "1";
 
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   ...(isFirebaseExport ? { output: "export", trailingSlash: true } : {}),
   images: {
     unoptimized: true,

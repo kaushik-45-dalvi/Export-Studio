@@ -73,11 +73,12 @@ export function toIsoDate(unixSecondsOrMs: number | undefined): string | null {
 }
 
 /**
- * SEC-FILE-06: Neutralize spreadsheet formula injection characters in CSV cells.
+ * SEC-FILE-06: Neutralize spreadsheet formula injection characters in CSV cells
+ * (including leading-whitespace formula triggers and pipe DDE commands).
  */
 export function sanitizeCsvCell(value: string): string {
   const trimmed = value ?? "";
-  if (/^[=+\-@\t\r]/.test(trimmed)) {
+  if (/^(\s*[=+\-@|]|[\t\r\n])/.test(trimmed)) {
     return `'${trimmed}`;
   }
   return trimmed;

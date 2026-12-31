@@ -9,9 +9,9 @@ export interface LicensePayload {
 
 function getSecretKey(): Uint8Array {
   const secret = process.env.LICENSE_JWT_SECRET;
-  if (!secret) {
+  if (!secret || secret.length < 32) {
     if (process.env.NODE_ENV === "production") {
-      throw new Error("LICENSE_JWT_SECRET environment variable must be set in production.");
+      throw new Error("LICENSE_JWT_SECRET must be set to at least 32 characters in production.");
     }
     return new TextEncoder().encode("dev-only-export-studio-secret-change-in-production-32chars");
   }
@@ -40,7 +40,9 @@ export async function verifyLicenseToken(token: string): Promise<{
   error?: string;
 }> {
   try {
-    const { payload } = await jwtVerify(token, getSecretKey());
+    const { payload } = await jwtVerify(token, getSecretKey(), {
+      algorithms: ["HS256"],
+    });
     if (payload.plan !== "pro") {
       return { valid: false, error: "Invalid plan claim" };
     }

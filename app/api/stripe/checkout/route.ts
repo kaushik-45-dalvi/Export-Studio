@@ -64,6 +64,9 @@ export async function POST(req: NextRequest) {
   try {
     const stripe = new Stripe(secretKey);
     const origin = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
+    if (process.env.NODE_ENV === "production" && !origin.startsWith("https://")) {
+      return NextResponse.json({ error: "Insecure app origin configuration." }, { status: 500 });
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
@@ -71,6 +74,13 @@ export async function POST(req: NextRequest) {
       success_url: `${origin}/app/import?pro=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/app/import?cancelled=true`,
     });
+
+    if (!session.url || !session.url.startsWith("https://checkout.stripe.com/")) {
+      return NextResponse.json(
+        { error: "Received unexpected checkout destination." },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json(
       { url: session.url },

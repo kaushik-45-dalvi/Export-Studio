@@ -44,11 +44,26 @@ export function validateZipEntryPath(rawPath: string): ZipSafetyResult {
   }
 
   const candidates = [rawPath];
-  try {
-    const decoded = decodeURIComponent(rawPath);
-    if (decoded !== rawPath) candidates.push(decoded);
-  } catch {
-    return { safe: false, reason: "Malformed URL-encoded entry path rejected." };
+  let current = rawPath;
+  for (let round = 0; round < 3; round++) {
+    try {
+      const decoded = decodeURIComponent(current);
+      if (decoded === current) break;
+      candidates.push(decoded);
+      current = decoded;
+    } catch {
+      return { safe: false, reason: "Malformed URL-encoded entry path rejected." };
+    }
+  }
+  if (/%[0-9a-fA-F]{2}/.test(current)) {
+    try {
+      const extra = decodeURIComponent(current);
+      if (extra !== current) {
+        return { safe: false, reason: "Excessively nested URL-encoded path rejected." };
+      }
+    } catch {
+      return { safe: false, reason: "Malformed URL-encoded entry path rejected." };
+    }
   }
 
   for (const candidate of candidates) {
@@ -93,6 +108,12 @@ export function validateZipEntrySizes(
     return {
       safe: false,
       reason: `Entry exceeds maximum allowed size (${Math.round(maxEntry / (1024 * 1024))} MB).`,
+    };
+  }
+  if (compressedSize === 0 && uncompressedSize > 1024) {
+    return {
+      safe: false,
+      reason: "Suspicious compression header detected (potential zip bomb).",
     };
   }
   if (compressedSize > 0 && uncompressedSize / compressedSize > ZIP_LIMITS.MAX_COMPRESSION_RATIO) {

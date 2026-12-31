@@ -5,6 +5,7 @@ import {
   detectMediaMimeByMagicBytes,
   isSafeInstagramUrl,
   validateZipEntryPath,
+  validateZipEntrySizes,
 } from "@/lib/zip/reader";
 import { createSyntheticExportZip } from "@/lib/fixtures/synthetic";
 import { compareFollowerSnapshots, computeRelationships } from "@/lib/compare/followers";
@@ -99,6 +100,8 @@ describe("Adversarial dummy-ZIP security & end-to-end tests", () => {
   it("rejects path traversal, URL-encoded traversal, absolute paths, UNC, and control chars", () => {
     expect(validateZipEntryPath("../../etc/passwd").safe).toBe(false);
     expect(validateZipEntryPath("%2e%2e%2fsecret.json").safe).toBe(false);
+    expect(validateZipEntryPath("%252e%252e%252fsecret.json").safe).toBe(false);
+    expect(validateZipEntryPath("%25252e%25252e%25252fsecret.json").safe).toBe(false);
     expect(validateZipEntryPath("a/%2e%2e/b.json").safe).toBe(false);
     expect(validateZipEntryPath("\\\\server\\share\\file.json").safe).toBe(false);
     expect(validateZipEntryPath("C:\\Windows\\System32\\cmd.exe").safe).toBe(false);
@@ -124,6 +127,10 @@ describe("Adversarial dummy-ZIP security & end-to-end tests", () => {
     const res = parseInstagramZipBytes(bombZip);
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.code).toBe("security_limit");
+
+    // Forged ZIP header claiming 0 compressed bytes for a large entry must be rejected
+    expect(validateZipEntrySizes(0, 50_000, true).safe).toBe(false);
+    expect(validateZipEntrySizes(0, 0, true).safe).toBe(true);
   });
 
   it("rejects ZIPs exceeding max entry count", () => {

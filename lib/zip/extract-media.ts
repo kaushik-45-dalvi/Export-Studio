@@ -26,6 +26,10 @@ export function getSessionZip(importId: string): File | undefined {
   return sessionZipFiles.get(importId);
 }
 
+export function removeSessionZip(importId: string): void {
+  sessionZipFiles.delete(importId);
+}
+
 export function clearSessionZips(): void {
   sessionZipFiles.clear();
 }
@@ -45,15 +49,19 @@ export async function extractMediaBlobFromSessionZip(
   if (!hasZipMagicBytes(buffer)) return null;
 
   let entryCount = 0;
+  let matched = false;
   let extracted: Record<string, Uint8Array>;
   try {
     extracted = unzipSync(buffer, {
       filter(entry) {
         entryCount++;
         if (entryCount > ZIP_LIMITS.MAX_ENTRY_COUNT) return false;
+        if (matched) return false;
         if (!validateZipEntryPath(entry.name).safe) return false;
         if (entry.name.replace(/\\/g, "/") !== normalizedTarget) return false;
-        return validateZipEntrySizes(entry.size, entry.originalSize, false).safe;
+        if (!validateZipEntrySizes(entry.size, entry.originalSize, false).safe) return false;
+        matched = true;
+        return true;
       },
     });
   } catch {
