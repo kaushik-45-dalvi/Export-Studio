@@ -58,9 +58,28 @@ export function SiteFooter() {
         </div>
 
         <hr className="pencil-rule my-10" />
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-ink-faint">
-          <span>© {new Date().getFullYear()} Export Studio</span>
-          <span>Browser-only parsing · Web Workers &amp; IndexedDB</span>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-ink-faint">
+          <span>© {new Date().getFullYear()} Export Studio · Browser-only parsing</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>Crafted by <strong className="text-ink font-semibold">Kaushik Dalvi</strong></span>
+            <span>·</span>
+            <a
+              href="https://x.com/KaushikDalvi14"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-soft hover:text-ink underline underline-offset-4 transition-colors"
+            >
+              X
+            </a>
+            <a
+              href="https://www.linkedin.com/in/kaushik-dalvi-789307286"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-soft hover:text-ink underline underline-offset-4 transition-colors"
+            >
+              LinkedIn
+            </a>
+          </div>
         </div>
       </div>
     </footer>
