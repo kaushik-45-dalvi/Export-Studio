@@ -41,14 +41,14 @@ export const ROAST_TEMPLATES: ReadonlyArray<RoastTemplate> = [
   {
     id: "midnight_pct",
     condition: (s) => s.totalPosts > 0 && s.pctAfterMidnight >= 25,
-    playful: (s) => `You posted ${s.totalPosts} times and ${s.pctAfterMidnight}% were after midnight. Sleep is clearly optional.`,
-    soft: (s) => `${s.pctAfterMidnight}% of your ${s.totalPosts} uploads landed after midnight — a true night owl rhythm.`,
+    playful: (s) => `You posted ${s.totalPosts} times and ${s.pctAfterMidnight}% were late at night (22:00–03:59 UTC). Sleep is clearly optional.`,
+    soft: (s) => `${s.pctAfterMidnight}% of your ${s.totalPosts} uploads landed between 22:00 and 03:59 UTC — a true night owl rhythm.`,
   },
   {
     id: "midnight_heavy",
     condition: (s) => s.totalPosts >= 3 && s.pctAfterMidnight >= 50,
-    playful: (s) => `Half your grid (${s.pctAfterMidnight}%) clocks in after dark. Your timezone owes you an apology.`,
-    soft: (s) => `Over half of your uploads (${s.pctAfterMidnight}%) arrived during quiet late hours.`,
+    playful: (s) => `Over half your uploads (${s.pctAfterMidnight}%) clock in between 22:00 and 03:59 UTC. Your timezone owes you an apology.`,
+    soft: (s) => `Over half of your uploads (${s.pctAfterMidnight}%) arrived during quiet late-night UTC hours.`,
   },
   {
     id: "peak_3am",

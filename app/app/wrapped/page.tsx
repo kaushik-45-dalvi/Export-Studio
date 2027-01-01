@@ -20,6 +20,7 @@ import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { MysteryReveal, type RevealData } from "@/components/mystery-reveal";
 import { ShareSiteButton } from "@/components/share-site-button";
 import { SketchStudioLogo } from "@/components/sketch-svg";
+import { ArchetypeEmblem } from "@/components/archetype-artwork";
 import { db, type ImportRecord, type StoredMediaRecord } from "@/lib/db/dexie";
 const EMPTY_IMPORTS: ImportRecord[] = [];
 import { computeRelationships } from "@/lib/compare/followers";
@@ -96,7 +97,10 @@ export default function WrappedPage() {
     ]).then(([mediaRows, f1, f2, statsRows]) => {
       setMedia(mediaRows);
       const yrs = getAvailableMediaYears(mediaRows);
-      setYear((prev) => (prev === "all" && yrs[0] ? yrs[0] : prev));
+      setYear((prev) => {
+        if (prev === "all") return yrs[0] ?? "all";
+        return yrs.includes(prev) ? prev : yrs[0] ?? "all";
+      });
       setFollowers(
         f1.map(({ username, profileUrl, followedAt }) => ({ username, profileUrl, followedAt }))
       );
@@ -542,12 +546,15 @@ export default function WrappedPage() {
 
                 {slide.id === "cover" && (
                   <>
+                    <div className="flex justify-center pb-1">
+                      <ArchetypeEmblem id={archetype.id} lightBg className="w-20 h-20" />
+                    </div>
                     <h3 className="text-4xl font-bold tracking-tight leading-[1.05]">
                       {wrapped.yearLabel}{" "}
                       <span className="text-[#6e6e6e]">Wrapped.</span>
                     </h3>
                     <p className="text-sm text-[#6e6e6e] leading-relaxed">
-                      A private snapshot of your posting rhythm, formats, and personality — built with 0 bytes uploaded.
+                      A private snapshot of your posting rhythm, formats, and archetype — 0 bytes uploaded.
                     </p>
                     <div className="inline-flex items-center gap-2 rounded-full border border-[#141414]/20 bg-[#fafafa] px-3 py-1 font-mono text-[11px] font-semibold text-[#141414]">
                       <span>Aura {vibe.auraScore}/1000</span>
@@ -605,14 +612,20 @@ export default function WrappedPage() {
 
                 {slide.id === "personality" && (
                   <>
-                    <span className="inline-block rounded-full border border-[#141414]/20 px-3 py-1 font-mono text-[10px]">
-                      {wrapped.personality.code}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <ArchetypeEmblem id={archetype.id} lightBg className="w-16 h-16 shrink-0" />
+                      <span className="inline-block rounded-full border border-[#141414]/20 px-3 py-1 font-mono text-[10px]">
+                        {archetype.rarity} · built-in
+                      </span>
+                    </div>
                     <h3 className="text-3xl font-bold tracking-tight leading-tight">
-                      {wrapped.personality.title}
+                      {archetype.name}
                     </h3>
                     <p className="text-sm text-[#6e6e6e] leading-relaxed">
-                      {wrapped.personality.tagline}
+                      {archetype.description}
+                    </p>
+                    <p className="text-[10px] font-mono text-[#6e6e6e] border-t border-dashed border-[#141414]/20 pt-2">
+                      {archetype.howIGotThis}
                     </p>
                   </>
                 )}
@@ -620,14 +633,17 @@ export default function WrappedPage() {
                 {slide.id === "circle" && (
                   <>
                     <div className="grid grid-cols-2 gap-2.5">
-                      <MiniStat label="Followers" value={wrapped.followers} />
-                      <MiniStat label="Mutual Rate" value={`${wrapped.mutualPct}%`} />
-                      <MiniStat label="Likes Given" value={wrapped.likesGiven} />
-                      <MiniStat label="Saved Items" value={wrapped.savedItems} />
+                      <MiniStat label="Followers*" value={wrapped.followers} />
+                      <MiniStat label="Mutual Rate*" value={`${wrapped.mutualPct}%`} />
+                      <MiniStat label="Likes Given*" value={wrapped.likesGiven} />
+                      <MiniStat label="Saved Items*" value={wrapped.savedItems} />
                     </div>
+                    <p className="text-[9px] font-mono text-[#6e6e6e]">
+                      *Full export snapshot totals (Meta JSON omits per-year likes/saves).
+                    </p>
                     {wrapped.topHashtags.length > 0 && (
                       <p className="text-[11px] font-mono text-[#6e6e6e] pt-1">
-                        Top tags: {wrapped.topHashtags.slice(0, 3).map((t) => t.tag).join(" ")}
+                        Top {wrapped.yearLabel} tags: {wrapped.topHashtags.slice(0, 3).map((t) => t.tag).join(" ")}
                       </p>
                     )}
                   </>
@@ -635,17 +651,20 @@ export default function WrappedPage() {
 
                 {slide.id === "summary" && (
                   <div className="space-y-3">
-                    <h3 className="text-2xl font-bold tracking-tight">
-                      {!hideHandle && handle ? `@${handle}` : `${wrapped.yearLabel} Recap`}
-                    </h3>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-2xl font-bold tracking-tight">
+                        {!hideHandle && handle ? `@${handle}` : `${wrapped.yearLabel} Recap`}
+                      </h3>
+                      <ArchetypeEmblem id={archetype.id} lightBg className="w-12 h-12 shrink-0" />
+                    </div>
                     <div className="grid grid-cols-2 gap-2">
                       <MiniStat label="Aura" value={`${vibe.auraScore}/1000`} />
                       <MiniStat label="Media" value={wrapped.totalMedia} />
-                      <MiniStat label="Followers" value={wrapped.followers} />
+                      <MiniStat label="Followers*" value={wrapped.followers} />
                       <MiniStat label="Top Format" value={wrapped.topFormat} />
                     </div>
                     <p className="text-[11px] font-mono text-[#6e6e6e]">
-                      {vibe.auraTier} · {wrapped.personality.title}
+                      {vibe.auraTier} · {archetype.name}
                     </p>
                   </div>
                 )}

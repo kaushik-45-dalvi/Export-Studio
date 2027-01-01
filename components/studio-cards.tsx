@@ -2,6 +2,11 @@
 
 import { toPng } from "html-to-image";
 import { SketchStudioLogo } from "./sketch-svg";
+import {
+  ArchetypeEmblem,
+  GroupConstellationEmblem,
+  RoastStampEmblem,
+} from "./archetype-artwork";
 import type { ArchetypeResult } from "@/lib/archetypes";
 import type { GroupInsights } from "@/lib/group/schema";
 
@@ -111,15 +116,22 @@ export function ArchetypeCardView({
 }) {
   return (
     <CardShell aspect={aspect} kicker={`${yearLabel} Wrapped`} handleLabel={handleLabel}>
-      <div className="space-y-1">
-        <span className="inline-block rounded-full border border-[#141414]/20 bg-[#fafafa] px-2.5 py-0.5 text-[9px] font-mono uppercase tracking-[0.14em] text-[#525252]">
-          {archetype.rarity} · built-in thresholds
-        </span>
-        <h3 className="text-2xl sm:text-3xl font-bold tracking-tight leading-[1.08]">
-          {archetype.name}
-        </h3>
-        <p className="text-xs text-[#525252] leading-snug">{archetype.description}</p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0 flex-1">
+          <span className="inline-block rounded-full border border-[#141414]/20 bg-[#fafafa] px-2.5 py-0.5 text-[9px] font-mono uppercase tracking-[0.14em] text-[#525252]">
+            {archetype.rarity} · built-in thresholds
+          </span>
+          <h3 className="text-2xl font-bold tracking-tight leading-[1.08]">
+            {archetype.name}
+          </h3>
+        </div>
+        <ArchetypeEmblem
+          id={archetype.id}
+          lightBg
+          className={aspect === "9:16" ? "w-16 h-16 shrink-0" : "w-14 h-14 shrink-0"}
+        />
       </div>
+      <p className="text-xs text-[#525252] leading-snug">{archetype.description}</p>
 
       <div className="grid grid-cols-3 gap-2">
         {headlineStats.slice(0, 3).map((st) => (
@@ -157,13 +169,16 @@ export function RoastCardView({
       kicker={softened ? "Gentle Recap" : "Roast Card"}
       handleLabel={handleLabel}
     >
-      <div className="space-y-1">
-        <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-[#e1306c] font-semibold">
-          {yearLabel} · {archetypeName}
-        </p>
-        <h3 className="text-2xl font-bold tracking-tight leading-tight">
-          {softened ? "The Honest Summary" : "My Account, Roasted"}
-        </h3>
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0 flex-1">
+          <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-[#e1306c] font-semibold">
+            {yearLabel} · {archetypeName}
+          </p>
+          <h3 className="text-2xl font-bold tracking-tight leading-tight">
+            {softened ? "The Honest Summary" : "My Account, Roasted"}
+          </h3>
+        </div>
+        <RoastStampEmblem className="w-11 h-11 shrink-0" />
       </div>
 
       <ul className="space-y-2">
@@ -193,19 +208,22 @@ export function GroupCardView({
 }) {
   return (
     <CardShell aspect={aspect} kicker={`Group · ${roomCode.slice(0, 6)}`}>
-      <div className="space-y-1">
-        <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-[#e1306c] font-semibold">
-          Group Wrapped · {insights.memberCount} Friends
-        </p>
-        <h3 className="text-2xl font-bold tracking-tight leading-tight">
-          {insights.chemistryLabels[0] ?? "Balanced Crew"}
-        </h3>
-        {insights.chemistryLabels.length > 1 && (
-          <p className="text-[10px] font-mono text-[#525252]">
-            {insights.chemistryLabels.slice(1).join(" · ")}
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0 flex-1">
+          <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-[#e1306c] font-semibold">
+            Group Wrapped · {insights.memberCount} Friends
           </p>
-        )}
+          <h3 className="text-2xl font-bold tracking-tight leading-tight">
+            {insights.chemistryLabels[0] ?? "Balanced Crew"}
+          </h3>
+        </div>
+        <GroupConstellationEmblem className="w-12 h-12 shrink-0" />
       </div>
+      {insights.chemistryLabels.length > 1 && (
+        <p className="text-[10px] font-mono text-[#525252]">
+          {insights.chemistryLabels.slice(1).join(" · ")}
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-1.5">
         {members.slice(0, 6).map((m, idx) => (

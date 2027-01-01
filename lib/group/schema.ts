@@ -159,7 +159,7 @@ export function computeGroupInsights(members: GroupMemberStats[]): GroupInsights
     (a, b) => b.totalPosts - a.totalPosts || a.displayName.localeCompare(b.displayName)
   )[0]!;
 
-  // Late-night share (22:00-04:59 UTC)
+  // Late-night share (22:00-03:59 UTC — matches Archetypes, Wrapped & Roasts exactly)
   const nightScores = ordered.map((m) => {
     const total = m.postsByHour.reduce((s, n) => s + n, 0);
     const late =
@@ -168,8 +168,7 @@ export function computeGroupInsights(members: GroupMemberStats[]): GroupInsights
       (m.postsByHour[0] ?? 0) +
       (m.postsByHour[1] ?? 0) +
       (m.postsByHour[2] ?? 0) +
-      (m.postsByHour[3] ?? 0) +
-      (m.postsByHour[4] ?? 0);
+      (m.postsByHour[3] ?? 0);
     let peakHour = 0;
     let peakVal = -1;
     m.postsByHour.forEach((v, h) => {

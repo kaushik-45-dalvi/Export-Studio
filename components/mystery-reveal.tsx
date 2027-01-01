@@ -21,6 +21,7 @@ import {
   ThrowbackCardView,
   type CardAspect,
 } from "./studio-cards";
+import { ArchetypeEmblem, RoastStampEmblem } from "./archetype-artwork";
 import type { ArchetypeResult } from "@/lib/archetypes";
 import type { RoastSelectionResult } from "@/lib/roasts";
 import type { ThrowbackSummary } from "@/lib/throwback";
@@ -127,8 +128,8 @@ export function MysteryReveal({
     if (includeThrowback && earliestPost) {
       base.push({
         id: "throwback",
-        label: "First Post",
-        announce: `Step 9: First post throwback from ${earliestPost.takenAt?.slice(0, 10) ?? "unknown date"}.`,
+        label: "First Post Ever (All-Time)",
+        announce: `Step 9: First post ever throwback from ${earliestPost.takenAt?.slice(0, 10) ?? "unknown date"}.`,
       });
     }
     base.push({
@@ -449,6 +450,9 @@ export function MysteryReveal({
 
             {current.id === "archetype" && (
               <div className="max-w-xl space-y-4">
+                <div className="flex justify-center">
+                  <ArchetypeEmblem id={data.archetype.id} className="w-28 h-28 text-ink" />
+                </div>
                 <span className="inline-block rounded-full border border-ink/20 bg-paper-muted px-3 py-1 font-mono text-xs">
                   {data.archetype.rarityLabel}
                 </span>
@@ -466,6 +470,9 @@ export function MysteryReveal({
 
             {current.id === "roast" && (
               <div className="max-w-xl w-full space-y-4" onClick={(e) => e.stopPropagation()}>
+                <div className="flex justify-center">
+                  <RoastStampEmblem className="w-16 h-16" />
+                </div>
                 <div className="flex items-center justify-center gap-3">
                   <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
                     {soften ? "Gentle Recap" : "Your Roast Card"}

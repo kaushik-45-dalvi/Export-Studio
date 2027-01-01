@@ -20,6 +20,7 @@ import {
   Users,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { ArchetypeEmblem } from "@/components/archetype-artwork";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
 import { db, type ImportRecord, type StoredMediaRecord } from "@/lib/db/dexie";
 const EMPTY_IMPORTS: ImportRecord[] = [];
@@ -278,16 +279,19 @@ export default function DiscoverPage() {
                 <li key={r}>{r}</li>
               ))}
             </ul>
-            <div className="mt-3 rounded-xl border border-dashed border-ink/20 bg-paper-muted/35 p-3.5 text-xs space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-ink">
-                  Wrapped Archetype: {archetype.name}
-                </span>
-                <span className="font-mono text-[10px] text-ink-faint">
-                  {archetype.rarityLabel}
-                </span>
+            <div className="mt-3 rounded-xl border border-dashed border-ink/20 bg-paper-muted/35 p-3.5 text-xs flex items-center gap-3.5">
+              <ArchetypeEmblem id={archetype.id} className="w-12 h-12 shrink-0 text-ink" />
+              <div className="space-y-1 min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-ink">
+                    Wrapped Archetype: {archetype.name}
+                  </span>
+                  <span className="font-mono text-[10px] text-ink-faint">
+                    {archetype.rarityLabel}
+                  </span>
+                </div>
+                <p className="text-ink-soft">{archetype.howIGotThis}</p>
               </div>
-              <p className="text-ink-soft">{archetype.howIGotThis}</p>
             </div>
           </div>
         </section>

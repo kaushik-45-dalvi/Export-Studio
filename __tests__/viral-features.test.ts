@@ -126,6 +126,13 @@ describe("Feature 1: Archetype Engine", () => {
     ];
     expect(extractTopCaptionEmoji(media)).toBe("☕");
     expect(extractTopCaptionEmoji([])).toBe("");
+
+    // Full variation-selector emoji sequences stay intact
+    const hearts: MediaLike[] = [
+      { id: "1", type: "post", takenAt: "2026-12-01T10:00:00Z", caption: "Love ❤️❤️", filePath: "" },
+      { id: "2", type: "post", takenAt: "2026-12-02T10:00:00Z", caption: "More ❤️", filePath: "" },
+    ];
+    expect(extractTopCaptionEmoji(hearts)).toBe("❤️");
   });
 });
 

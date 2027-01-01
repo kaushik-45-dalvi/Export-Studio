@@ -171,10 +171,10 @@ export function computeDailyPostingStreak(media: MediaLike[]): number {
  */
 export function extractTopCaptionEmoji(media: MediaLike[]): string {
   const counts = new Map<string, number>();
-  // Match Unicode pictographic emoji symbols (fallback gracefully if unsupported)
+  // Match full Unicode emoji sequences including variation selectors & ZWJ clusters
   let regex: RegExp;
   try {
-    regex = /\p{Extended_Pictographic}/gu;
+    regex = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
   } catch {
     return "";
   }
