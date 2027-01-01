@@ -30,7 +30,6 @@ export default function HelpPage() {
     e.preventDefault();
     if (!message.trim()) return;
     setSent(true);
-    setMessage("");
   };
 
   return (
@@ -67,9 +66,31 @@ export default function HelpPage() {
         </p>
 
         {sent ? (
-          <div className="flex items-center gap-2 rounded-xl border border-ink/20 bg-paper-muted p-4 text-sm text-ink">
-            <CheckCircle2 className="h-5 w-5 shrink-0" />
-            Thanks! Your note was recorded locally (connect a backend webhook in production to deliver feedback).
+          <div className="space-y-3 rounded-xl border border-ink/20 bg-paper-muted p-4 text-sm text-ink">
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+              <span>
+                Ready to send! Because Export Studio has zero upload servers, open your email app below with your message pre-filled.
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`mailto:dalvikaushik1234@gmail.com?subject=${encodeURIComponent("Export Studio Feedback")}&body=${encodeURIComponent(message.slice(0, 1500))}`}
+                className="sketch-btn bg-ink px-4 py-2 text-xs text-paper"
+              >
+                Open Email App
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setSent(false);
+                  setMessage("");
+                }}
+                className="sketch-btn bg-paper px-4 py-2 text-xs border-ink/25"
+              >
+                Write Another Note
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">

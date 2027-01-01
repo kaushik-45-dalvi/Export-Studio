@@ -284,9 +284,14 @@ export function ShareCardPreview({
             </>
           )}
 
-          <div className="mt-6 flex items-center justify-between border-t border-dashed border-[#141414]/25 pt-3 text-[10px] font-mono text-[#6e6e6e]">
-            <span>0 bytes uploaded</span>
-            <span>exportstudio.local</span>
+          <div className="mt-6 space-y-0.5 border-t border-dashed border-[#141414]/25 pt-3 font-mono text-[#6e6e6e]">
+            <div className="flex items-center justify-between text-[10px]">
+              <span>Made with Export Studio</span>
+              <span>export-studio.web.app</span>
+            </div>
+            <p className="text-[8px] leading-tight">
+              Not affiliated with Instagram or Meta · 0 bytes uploaded
+            </p>
           </div>
         </div>
       </div>

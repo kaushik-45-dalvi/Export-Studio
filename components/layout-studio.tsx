@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { LAYOUT_PRESETS, MAX_DRAFT_MEDIA_BYTES, MAX_DRAFT_MEDIA_ITEMS } from "@/lib/creator/constants";
+import { detectMediaMimeByMagicBytes } from "@/lib/zip/reader";
 import {
   getLayoutTheme,
   LAYOUT_THEMES,
@@ -97,7 +98,7 @@ export function LayoutStudio() {
     setActiveIdx(target);
   };
 
-  const handleImagePick = (file: File | undefined) => {
+  const handleImagePick = async (file: File | undefined) => {
     if (!file) return;
     setNotice(null);
     if (!file.type.startsWith("image/") || file.type === "image/svg+xml") {
@@ -107,6 +108,16 @@ export function LayoutStudio() {
     if (file.size > MAX_DRAFT_MEDIA_BYTES) {
       setNotice("Image exceeds 100 MB safety limit.");
       return;
+    }
+    const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    const detectedMime = detectMediaMimeByMagicBytes(header);
+    if (!detectedMime || !detectedMime.startsWith("image/")) {
+      setNotice("File content does not match a valid JPEG, PNG, WebP, or GIF image.");
+      return;
+    }
+    if (activeSlide.imageUrl) {
+      URL.revokeObjectURL(activeSlide.imageUrl);
+      objectUrlsRef.current = objectUrlsRef.current.filter((u) => u !== activeSlide.imageUrl);
     }
     const url = URL.createObjectURL(file);
     objectUrlsRef.current.push(url);
@@ -334,7 +345,13 @@ export function LayoutStudio() {
                 {activeSlide.imageUrl && (
                   <button
                     type="button"
-                    onClick={() => updateActive({ imageUrl: null })}
+                    onClick={() => {
+                      if (activeSlide.imageUrl) {
+                        URL.revokeObjectURL(activeSlide.imageUrl);
+                        objectUrlsRef.current = objectUrlsRef.current.filter((u) => u !== activeSlide.imageUrl);
+                      }
+                      updateActive({ imageUrl: null });
+                    }}
                     className="rounded-full border border-ink/20 p-1.5 text-ink-faint hover:text-ink"
                     aria-label="Remove background photo"
                   >

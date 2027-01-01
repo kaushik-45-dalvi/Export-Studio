@@ -49,6 +49,7 @@ import {
   movePostIsoToDateKey,
   toDateKey,
 } from "@/lib/creator/planner";
+import { detectMediaMimeByMagicBytes } from "@/lib/zip/reader";
 
 const EMPTY_POSTS: ScheduledPostRecord[] = [];
 const EMPTY_CAPTIONS: SavedCaptionRecord[] = [];
@@ -239,7 +240,7 @@ export default function ContentPlannerPage() {
     setTab("composer");
   };
 
-  const handleUploadMedia = (fileList: FileList | null) => {
+  const handleUploadMedia = async (fileList: FileList | null) => {
     if (!fileList) return;
     const accepted: DraftMediaBlob[] = [];
     for (const file of Array.from(fileList)) {
@@ -255,10 +256,22 @@ export default function ContentPlannerPage() {
         flash(`"${file.name}" exceeds 100 MB IndexedDB limit.`);
         continue;
       }
+      const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+      const detectedMime = detectMediaMimeByMagicBytes(header);
+      const isWebm =
+        header.length >= 4 &&
+        header[0] === 0x1a &&
+        header[1] === 0x45 &&
+        header[2] === 0xdf &&
+        header[3] === 0xa3;
+      if (!detectedMime && !isWebm) {
+        flash(`Rejected "${file.name}" — file bytes do not match a supported image or video.`);
+        continue;
+      }
       accepted.push({
         id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         name: file.name,
-        mimeType: file.type,
+        mimeType: detectedMime ?? "video/webm",
         sizeBytes: file.size,
         blob: file,
       });
