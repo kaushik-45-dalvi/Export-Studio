@@ -15,6 +15,7 @@ import {
   LAYOUT_PRESETS,
   STARTER_HASHTAG_COLLECTIONS,
 } from "@/lib/creator/constants";
+import { ALL_EMOJIS, EMOJI_CATEGORIES } from "@/lib/creator/emojis";
 import type { MediaLike } from "@/lib/analytics/insights";
 
 const SAMPLE_MEDIA: MediaLike[] = [
@@ -101,5 +102,17 @@ describe("Creator Studio: Performance Notes & Constants", () => {
     ]);
     expect(BUILT_IN_CAPTION_TEMPLATES.length).toBeGreaterThanOrEqual(6);
     expect(STARTER_HASHTAG_COLLECTIONS.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("exposes a comprehensive, deduplicated emoji catalog with searchable names", () => {
+    expect(EMOJI_CATEGORIES.length).toBe(8);
+    expect(ALL_EMOJIS.length).toBeGreaterThanOrEqual(250);
+    expect(new Set(ALL_EMOJIS.map((x) => x.e)).size).toBe(ALL_EMOJIS.length);
+    for (const cat of EMOJI_CATEGORIES) {
+      const uniqueInCat = new Set(cat.items.map((x) => x.e)).size;
+      expect(uniqueInCat).toBe(cat.items.length);
+    }
+    expect(ALL_EMOJIS.some((x) => x.e === "☕" && x.n.includes("coffee"))).toBe(true);
+    expect(ALL_EMOJIS.some((x) => x.e === "📸" && x.n.includes("camera"))).toBe(true);
   });
 });

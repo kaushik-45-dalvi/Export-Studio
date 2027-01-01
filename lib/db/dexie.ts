@@ -325,4 +325,7 @@ export async function deleteAllLocalData(): Promise<void> {
   if (typeof window !== "undefined" && window.sessionStorage) {
     window.sessionStorage.clear();
   }
+  if (typeof window !== "undefined" && window.localStorage) {
+    window.localStorage.removeItem("export-studio-recent-emojis");
+  }
 }

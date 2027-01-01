@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   Bookmark,
   Check,
   Copy,
+  Eraser,
   Hash,
   Plus,
   Send,
@@ -14,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { EmojiPicker } from "@/components/emoji-picker";
 import {
   db,
   type CaptionTemplateRecord,
@@ -22,7 +24,6 @@ import {
 } from "@/lib/db/dexie";
 import {
   BUILT_IN_CAPTION_TEMPLATES,
-  EMOJI_SHORTCUTS,
   IG_CAPTION_FOLD_CHARS,
   IG_CAPTION_MAX_CHARS,
   IG_MAX_HASHTAGS,
@@ -39,6 +40,8 @@ export default function CaptionStudioPage() {
   const customCollections = useLiveQuery(() => db.hashtag_collections.orderBy("updatedAt").reverse().toArray(), [], EMPTY_COLLECTIONS);
   const customTemplates = useLiveQuery(() => db.caption_templates.orderBy("updatedAt").reverse().toArray(), [], EMPTY_TEMPLATES);
 
+  const router = useRouter();
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Personal");
   const [body, setBody] = useState("");
@@ -108,6 +111,43 @@ export default function CaptionStudioPage() {
 
   const handleDeleteCaption = async (id: string) => {
     await db.saved_captions.delete(id);
+  };
+
+  const handleInsertEmoji = (glyph: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setBody((prev) => `${prev}${glyph}`);
+      return;
+    }
+    const start = el.selectionStart ?? body.length;
+    const end = el.selectionEnd ?? body.length;
+    const next = `${body.slice(0, start)}${glyph}${body.slice(end)}`;
+    setBody(next);
+    window.requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + glyph.length;
+      el.setSelectionRange(pos, pos);
+    });
+  };
+
+  const handleSendToPlanner = () => {
+    if (typeof window !== "undefined" && body.trim()) {
+      window.sessionStorage.setItem(
+        "export-studio-draft-caption",
+        JSON.stringify({ title: title.trim(), body })
+      );
+    }
+    router.push("/app/planner/?from=captions");
+  };
+
+  const handleCleanSpacing = () => {
+    const cleaned = body
+      .replace(/\r\n/g, "\n")
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    setBody(cleaned);
+    flash("Tidied line breaks and trailing spaces.");
   };
 
   const handleInsertText = (snippet: string) => {
@@ -207,32 +247,31 @@ export default function CaptionStudioPage() {
             </div>
 
             <textarea
+              ref={textareaRef}
               rows={8}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="Write your caption here... Insert emojis, templates, or hashtag collections with one tap."
+              placeholder="Write your caption here... Insert real emojis, templates, or hashtag collections with one tap."
               aria-label="Caption body"
               className="sketch-input w-full rounded-2xl px-4 py-3 text-sm leading-relaxed resize-y"
             />
 
-            {/* Emoji shortcuts */}
+            {/* Full searchable real Unicode Emoji Picker */}
             <div className="space-y-2 border-t border-dashed border-ink/15 pt-3">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-ink-faint block">
-                Emoji Shortcuts
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {EMOJI_SHORTCUTS.flatMap((g) => g.items).map((em) => (
-                  <button
-                    key={em}
-                    type="button"
-                    aria-label={`Insert ${em}`}
-                    onClick={() => setBody((prev) => `${prev}${em}`)}
-                    className="h-8 w-8 rounded-lg border border-ink/15 bg-paper hover:border-ink text-sm flex items-center justify-center"
-                  >
-                    {em}
-                  </button>
-                ))}
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-ink-faint">
+                  Emoji Picker (Search, Categories &amp; Recent)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCleanSpacing}
+                  disabled={!body.trim()}
+                  className="text-[11px] font-mono text-ink-soft underline underline-offset-2 hover:text-ink disabled:opacity-40"
+                >
+                  Tidy Line Breaks
+                </button>
               </div>
+              <EmojiPicker onSelect={handleInsertEmoji} />
             </div>
 
             <div className="flex flex-wrap gap-2 pt-2">
@@ -263,13 +302,26 @@ export default function CaptionStudioPage() {
                 <Star className="h-3.5 w-3.5" />
                 Save Favourite
               </button>
-              <Link
-                href="/app/planner"
+              <button
+                type="button"
+                disabled={!body.trim()}
+                onClick={() => {
+                  setBody("");
+                  setTitle("");
+                }}
+                className="sketch-btn bg-paper px-3 py-2 text-xs border-ink/20 disabled:opacity-40"
+              >
+                <Eraser className="h-3.5 w-3.5" />
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={handleSendToPlanner}
                 className="sketch-btn bg-paper px-4 py-2 text-xs border-ink/25 ml-auto"
               >
                 <Send className="h-3.5 w-3.5" />
-                Open Planner
-              </Link>
+                Send to Planner
+              </button>
             </div>
           </section>
 

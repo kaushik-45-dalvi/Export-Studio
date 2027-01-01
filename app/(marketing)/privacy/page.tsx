@@ -2,7 +2,7 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6">
       <h1 className="text-4xl font-bold tracking-tight">Privacy Policy</h1>
-      <p className="text-xs font-mono text-ink-faint">Last updated: December 31, 2026</p>
+      <p className="text-xs font-mono text-ink-faint">Last updated: January 1, 2027</p>
 
       <div className="sketch-card-static p-6 space-y-5 text-sm text-ink-soft leading-relaxed">
         <section className="space-y-2">
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
         <section className="space-y-2">
           <h2 className="text-xl font-bold text-ink">5. Local storage &amp; deletion</h2>
           <p>
-            All imported snapshots, local tags, profiles, and settings remain on your device until you remove them. Clicking <strong>Delete All Data</strong> on the <strong>Data</strong> page clears IndexedDB (all stores including snapshots, followers, following, media, stats cache, account tags, profiles, settings, and license), Cache Storage, and session storage.
+            All imported snapshots, local tags, profiles, settings, Creator Studio drafts (<code>scheduled_posts</code>), saved captions, hashtag collections, custom templates, and recent emojis remain on your device until you remove them. Clicking <strong>Delete All Data</strong> on the <strong>Settings</strong> page clears IndexedDB (all 13 stores), Cache Storage, session storage, and recent emoji history.
           </p>
         </section>
 

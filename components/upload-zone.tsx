@@ -38,7 +38,6 @@ export function UploadZone({
       <div
         role="button"
         tabIndex={0}
-        aria-label="Upload Instagram export ZIP file"
         onClick={() => !disabled && inputRef.current?.click()}
         onKeyDown={(e) => {
           if (!disabled && (e.key === "Enter" || e.key === " ")) {

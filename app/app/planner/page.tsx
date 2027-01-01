@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { DisclaimerBanner } from "@/components/disclaimer-banner";
+import { EmojiPicker } from "@/components/emoji-picker";
 import {
   db,
   type DraftMediaBlob,
@@ -88,7 +89,27 @@ export default function ContentPlannerPage() {
   const [notes, setNotes] = useState("");
   const [mediaItems, setMediaItems] = useState<DraftMediaBlob[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const captionRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // One-time handoff from Caption Studio -> Planner composer
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("from") !== "captions") return;
+    const raw = window.sessionStorage.getItem("export-studio-draft-caption");
+    if (!raw) return;
+    window.sessionStorage.removeItem("export-studio-draft-caption");
+    try {
+      const parsed = JSON.parse(raw) as { title?: string; body?: string };
+      if (typeof parsed.title === "string") setTitle(parsed.title.slice(0, 80));
+      if (typeof parsed.body === "string") setCaption(parsed.body);
+      setTab("composer");
+    } catch {
+      // Ignore malformed draft payload
+    }
+  }, []);
 
   const flash = (msg: string) => {
     setNotice(msg);
@@ -250,6 +271,7 @@ export default function ContentPlannerPage() {
   const handleSavePost = async (e: React.FormEvent) => {
     e.preventDefault();
     const now = new Date().toISOString();
+    const existing = editingId ? posts.find((p) => p.id === editingId) : undefined;
     const scheduledIso = dateKey ? combineDateKeyAndTime(dateKey, timeVal) : null;
     const record: ScheduledPostRecord = {
       id: editingId ?? `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -259,17 +281,50 @@ export default function ContentPlannerPage() {
       postType,
       status,
       scheduledAt: scheduledIso,
-      publishedAt: status === "published" ? now : null,
+      publishedAt: status === "published" ? existing?.publishedAt ?? now : null,
       mediaItems,
       notes: notes.trim().slice(0, 400),
-      reminderSent: false,
-      createdAt: now,
+      reminderSent: existing ? existing.scheduledAt === scheduledIso && existing.reminderSent : false,
+      createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     };
     await db.scheduled_posts.put(record);
     flash(editingId ? "Updated post plan locally." : "Saved post plan in IndexedDB.");
     resetComposer();
     setTab("calendar");
+  };
+
+  const handleDuplicatePost = async (post: ScheduledPostRecord) => {
+    const now = new Date().toISOString();
+    const clone: ScheduledPostRecord = {
+      ...post,
+      id: `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      title: `${post.title} (Copy)`.slice(0, 80),
+      status: "draft",
+      publishedAt: null,
+      reminderSent: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await db.scheduled_posts.put(clone);
+    openEdit(clone);
+    flash("Duplicated post as a new draft.");
+  };
+
+  const insertPlannerEmoji = (glyph: string) => {
+    const el = captionRef.current;
+    if (!el) {
+      setCaption((prev) => `${prev}${glyph}`);
+      return;
+    }
+    const start = el.selectionStart ?? caption.length;
+    const end = el.selectionEnd ?? caption.length;
+    setCaption(`${caption.slice(0, start)}${glyph}${caption.slice(end)}`);
+    window.requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + glyph.length;
+      el.setSelectionRange(pos, pos);
+    });
   };
 
   const handleMoveToDate = async (postId: string, newDateKey: string) => {
@@ -748,19 +803,31 @@ export default function ContentPlannerPage() {
                 )}
               </div>
 
-              <label className="block space-y-1">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="uppercase text-ink-faint">Caption</span>
-                  <span className="text-ink-soft">{caption.length}/{IG_CAPTION_MAX_CHARS}</span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <label htmlFor="planner-caption" className="uppercase text-ink-faint">Caption</label>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowEmojiPicker((v) => !v)}
+                      className="text-ink underline underline-offset-2 hover:text-ink-soft"
+                    >
+                      {showEmojiPicker ? "Hide Emojis" : "Add Emojis"}
+                    </button>
+                    <span className="text-ink-soft">{caption.length}/{IG_CAPTION_MAX_CHARS}</span>
+                  </div>
                 </div>
                 <textarea
+                  id="planner-caption"
+                  ref={captionRef}
                   rows={5}
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="Write your caption here..."
                   className="sketch-input w-full rounded-2xl px-4 py-2.5 text-sm resize-y"
                 />
-              </label>
+                {showEmojiPicker && <EmojiPicker compact onSelect={insertPlannerEmoji} />}
+              </div>
 
               {savedCaptions.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -822,6 +889,16 @@ export default function ContentPlannerPage() {
                 <button type="submit" className="sketch-btn bg-ink px-5 py-2.5 text-sm text-paper">
                   {editingId ? "Update Schedule" : "Save Schedule"}
                 </button>
+                {editingId && posts.find((p) => p.id === editingId) && (
+                  <button
+                    type="button"
+                    onClick={() => handleDuplicatePost(posts.find((p) => p.id === editingId)!)}
+                    className="sketch-btn bg-paper px-4 py-2.5 text-xs border-ink/25"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    Duplicate
+                  </button>
+                )}
                 {editingId && (
                   <button
                     type="button"
