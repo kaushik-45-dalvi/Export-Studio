@@ -2,19 +2,37 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Compass, Layers, Upload, Users } from "lucide-react";
+import {
+  BarChart3,
+  CalendarDays,
+  Image as ImageIcon,
+  LayoutDashboard,
+  PenLine,
+} from "lucide-react";
 
 const MOBILE_TABS = [
-  { href: "/app/import", label: "Import", icon: Upload },
-  { href: "/app/followers", label: "Followers", icon: Users },
-  { href: "/app/discover", label: "Discover", icon: Compass },
-  { href: "/app/memories", label: "Memories", icon: Clock },
-  { href: "/app/wrapped", label: "Wrapped", icon: Layers },
+  { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/app/stats", label: "Analytics", icon: BarChart3 },
+  { href: "/app/media", label: "Media", icon: ImageIcon },
+  { href: "/app/planner", label: "Planner", icon: CalendarDays },
+  { href: "/app/captions", label: "Captions", icon: PenLine },
 ];
+
+const ANALYTICS_SET = new Set([
+  "/app/stats",
+  "/app/followers",
+  "/app/discover",
+  "/app/memories",
+  "/app/wrapped",
+  "/app/group",
+  "/app/share",
+  "/app/import",
+]);
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  if (!pathname.startsWith("/app")) return null;
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (!normalized.startsWith("/app")) return null;
 
   return (
     <nav
@@ -23,7 +41,8 @@ export function MobileBottomNav() {
     >
       <div className="grid grid-cols-5 h-16">
         {MOBILE_TABS.map((tab) => {
-          const active = pathname === tab.href;
+          const active =
+            tab.href === "/app/stats" ? ANALYTICS_SET.has(normalized) : normalized === tab.href;
           const Icon = tab.icon;
           return (
             <Link

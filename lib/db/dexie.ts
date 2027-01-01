@@ -76,6 +76,58 @@ export interface ProfileRecord {
   createdAt: string;
 }
 
+export type ScheduledPostType = "reel" | "story" | "carousel" | "image";
+export type ScheduledPostStatus = "draft" | "scheduled" | "published";
+
+export interface DraftMediaBlob {
+  id: string;
+  name: string;
+  mimeType: string;
+  sizeBytes: number;
+  blob: Blob;
+}
+
+export interface ScheduledPostRecord {
+  id: string;
+  title: string;
+  caption: string;
+  hashtags: string;
+  postType: ScheduledPostType;
+  status: ScheduledPostStatus;
+  scheduledAt: string | null; // ISO timestamp
+  publishedAt: string | null; // ISO timestamp
+  mediaItems: DraftMediaBlob[];
+  notes: string;
+  reminderSent: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SavedCaptionRecord {
+  id: string;
+  title: string;
+  body: string;
+  category: string;
+  isFavorite: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HashtagCollectionRecord {
+  id: string;
+  name: string;
+  tags: string[];
+  updatedAt: string;
+}
+
+export interface CaptionTemplateRecord {
+  id: string;
+  name: string;
+  category: string;
+  body: string;
+  updatedAt: string;
+}
+
 class ExportStudioDB extends Dexie {
   imports!: EntityTable<ImportRecord, "id">;
   followers!: EntityTable<StoredAccountRecord, "pk">;
@@ -86,6 +138,10 @@ class ExportStudioDB extends Dexie {
   license!: EntityTable<LicenseRecord, "key">;
   account_tags!: EntityTable<AccountTagRecord, "username">;
   profiles!: EntityTable<ProfileRecord, "id">;
+  scheduled_posts!: EntityTable<ScheduledPostRecord, "id">;
+  saved_captions!: EntityTable<SavedCaptionRecord, "id">;
+  hashtag_collections!: EntityTable<HashtagCollectionRecord, "id">;
+  caption_templates!: EntityTable<CaptionTemplateRecord, "id">;
 
   constructor() {
     super("export-studio-local-db");
@@ -108,6 +164,21 @@ class ExportStudioDB extends Dexie {
       license: "key",
       account_tags: "username, tag, updatedAt",
       profiles: "id, name, createdAt",
+    });
+    this.version(3).stores({
+      imports: "id, importedAt, label",
+      followers: "++pk, importId, username, [importId+username]",
+      following: "++pk, importId, username, [importId+username]",
+      media: "++pk, importId, type, takenAt, id",
+      stats_cache: "++pk, importId, key, [importId+key]",
+      settings: "key",
+      license: "key",
+      account_tags: "username, tag, updatedAt",
+      profiles: "id, name, createdAt",
+      scheduled_posts: "id, scheduledAt, status, postType, updatedAt",
+      saved_captions: "id, isFavorite, category, updatedAt",
+      hashtag_collections: "id, name, updatedAt",
+      caption_templates: "id, name, category, updatedAt",
     });
   }
 }
@@ -214,7 +285,21 @@ export async function deleteImportFromDB(importId: string): Promise<void> {
 export async function deleteAllLocalData(): Promise<void> {
   await db.transaction(
     "rw",
-    [db.imports, db.followers, db.following, db.media, db.stats_cache, db.settings, db.license, db.account_tags, db.profiles],
+    [
+      db.imports,
+      db.followers,
+      db.following,
+      db.media,
+      db.stats_cache,
+      db.settings,
+      db.license,
+      db.account_tags,
+      db.profiles,
+      db.scheduled_posts,
+      db.saved_captions,
+      db.hashtag_collections,
+      db.caption_templates,
+    ],
     async () => {
       await db.imports.clear();
       await db.followers.clear();
@@ -225,6 +310,10 @@ export async function deleteAllLocalData(): Promise<void> {
       await db.license.clear();
       await db.account_tags.clear();
       await db.profiles.clear();
+      await db.scheduled_posts.clear();
+      await db.saved_captions.clear();
+      await db.hashtag_collections.clear();
+      await db.caption_templates.clear();
     }
   );
 

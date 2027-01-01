@@ -6,29 +6,36 @@ import { useLiveQuery } from "dexie-react-hooks";
 import {
   ArrowLeft,
   BarChart3,
-  Clock,
-  Compass,
-  Database,
+  CalendarDays,
   Image as ImageIcon,
-  Layers,
-  Share2,
+  LayoutDashboard,
+  PenLine,
+  Settings,
   Upload,
-  Users,
 } from "lucide-react";
 import { db } from "@/lib/db/dexie";
 
-const APP_TABS = [
-  { href: "/app/import", label: "Import", icon: Upload },
-  { href: "/app/followers", label: "Followers", icon: Users },
-  { href: "/app/discover", label: "Discover", icon: Compass },
-  { href: "/app/memories", label: "Memories", icon: Clock },
-  { href: "/app/wrapped", label: "Wrapped", icon: Layers },
-  { href: "/app/group", label: "Group", icon: Users },
-  { href: "/app/media", label: "Media", icon: ImageIcon },
-  { href: "/app/stats", label: "Stats", icon: BarChart3 },
-  { href: "/app/share", label: "Share", icon: Share2 },
-  { href: "/app/data", label: "Data", icon: Database },
+const PRIMARY_TABS = [
+  { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/app/stats", label: "Analytics", icon: BarChart3 },
+  { href: "/app/media", label: "Media Studio", icon: ImageIcon },
+  { href: "/app/planner", label: "Content Planner", icon: CalendarDays },
+  { href: "/app/captions", label: "Caption Studio", icon: PenLine },
+  { href: "/app/data", label: "Settings", icon: Settings },
 ];
+
+const ANALYTICS_SUB_TABS = [
+  { href: "/app/stats", label: "Overview" },
+  { href: "/app/followers", label: "Followers" },
+  { href: "/app/discover", label: "Discover" },
+  { href: "/app/memories", label: "Memories" },
+  { href: "/app/wrapped", label: "Wrapped" },
+  { href: "/app/group", label: "Group P2P" },
+  { href: "/app/share", label: "Share Cards" },
+  { href: "/app/import", label: "Import ZIP" },
+];
+
+const ANALYTICS_PATHS = new Set(ANALYTICS_SUB_TABS.map((t) => t.href));
 
 export function AppShell({
   title,
@@ -40,44 +47,33 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const importCount = useLiveQuery(() => db.imports.count(), []) ?? 0;
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  const importCount = useLiveQuery(() => db.imports.count(), [], 0);
+  const inAnalytics = ANALYTICS_PATHS.has(normalized);
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6 pb-24 sm:px-8 sm:py-10">
       <div className="mb-4 flex items-center justify-between gap-2 text-xs font-mono text-ink-faint">
         <Link href="/" className="inline-flex items-center gap-1.5 hover:text-ink transition-colors whitespace-nowrap">
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back
+          Home
         </Link>
         <div className="flex flex-wrap items-center gap-1.5">
           <Link
-            href="/app/group"
+            href="/app/import"
             prefetch={true}
-            className="md:hidden inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:text-ink whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:border-ink hover:text-ink whitespace-nowrap"
           >
-            Group
-          </Link>
-          <Link
-            href="/app/media"
-            prefetch={true}
-            className="md:hidden inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:text-ink whitespace-nowrap"
-          >
-            Media
-          </Link>
-          <Link
-            href="/app/stats"
-            prefetch={true}
-            className="md:hidden inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:text-ink whitespace-nowrap"
-          >
-            Stats
+            <Upload className="h-3 w-3" />
+            Import ZIP
           </Link>
           <Link
             href="/app/data"
             prefetch={true}
             className="md:hidden inline-flex items-center gap-1 rounded-full border border-ink/20 px-2.5 py-0.5 text-[11px] text-ink-soft hover:text-ink whitespace-nowrap"
           >
-            <Database className="h-3 w-3" />
-            Data
+            <Settings className="h-3 w-3" />
+            Settings
           </Link>
           <span className="hidden md:inline truncate">
             {importCount} {importCount === 1 ? "snapshot" : "snapshots"} local
@@ -85,12 +81,14 @@ export function AppShell({
         </div>
       </div>
 
+      {/* Primary 6-item Creator Studio Navigation */}
       <nav
         aria-label="Studio workspace navigation"
-        className="hidden md:flex mb-10 items-center gap-2 overflow-x-auto border-b border-ink/10 pb-4"
+        className="hidden md:flex mb-4 items-center gap-2 overflow-x-auto border-b border-ink/10 pb-4"
       >
-        {APP_TABS.map((tab) => {
-          const active = pathname === tab.href;
+        {PRIMARY_TABS.map((tab) => {
+          const active =
+            tab.href === "/app/stats" ? inAnalytics : normalized === tab.href;
           const Icon = tab.icon;
           return (
             <Link
@@ -109,6 +107,34 @@ export function AppShell({
           );
         })}
       </nav>
+
+      {/* Contextual Analytics sub-navigation */}
+      {inAnalytics && (
+        <nav
+          aria-label="Analytics sub-navigation"
+          className="mb-8 flex items-center gap-1.5 overflow-x-auto pb-1"
+        >
+          {ANALYTICS_SUB_TABS.map((sub) => {
+            const active = normalized === sub.href;
+            return (
+              <Link
+                key={sub.href}
+                href={sub.href}
+                prefetch={true}
+                className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-mono transition-colors ${
+                  active
+                    ? "border-ink bg-paper-muted font-semibold text-ink"
+                    : "border-ink/15 text-ink-faint hover:border-ink/40 hover:text-ink"
+                }`}
+              >
+                {sub.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      {!inAnalytics && <div className="mb-6" />}
 
       <div className="mb-8">
         <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-ink">

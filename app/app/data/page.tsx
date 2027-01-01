@@ -5,12 +5,19 @@ import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CheckCircle2, Database, Trash2, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { db, deleteAllLocalData, deleteImportFromDB } from "@/lib/db/dexie";
+import { db, deleteAllLocalData, deleteImportFromDB, type ImportRecord } from "@/lib/db/dexie";
 import { clearSessionZips, removeSessionZip } from "@/lib/zip/extract-media";
 import { formatBytes } from "@/lib/zip/reader";
+import { useTheme } from "@/components/theme-provider";
+
+const EMPTY_IMPORTS: ImportRecord[] = [];
 
 export default function DataPage() {
-  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), []) ?? [];
+  const imports = useLiveQuery(() => db.imports.orderBy("importedAt").reverse().toArray(), [], EMPTY_IMPORTS);
+  const scheduledCount = useLiveQuery(() => db.scheduled_posts.count(), [], 0);
+  const captionsCount = useLiveQuery(() => db.saved_captions.count(), [], 0);
+  const collectionsCount = useLiveQuery(() => db.hashtag_collections.count(), [], 0);
+  const { theme, toggleTheme } = useTheme();
   const [notice, setNotice] = useState<string | null>(null);
   const [storageInfo, setStorageInfo] = useState<{ usage: number; quota: number } | null>(null);
 
@@ -54,10 +61,26 @@ export default function DataPage() {
 
   return (
     <AppShell
-      title="Local Data Management"
-      subtitle="Everything below lives only in your browser's IndexedDB on this device."
+      title="Settings & Local Data"
+      subtitle="Privacy, storage usage, preferences, and complete local wipe — everything lives only in IndexedDB on this device."
     >
       <div className="space-y-6">
+        <section className="sketch-card-static p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-bold">Preferences &amp; Studio Storage</h2>
+            <p className="text-xs font-mono text-ink-soft">
+              {scheduledCount} planned post(s) · {captionsCount} saved caption(s) · {collectionsCount} hashtag collection(s)
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="sketch-btn bg-paper px-4 py-2 text-xs border-ink/25"
+          >
+            Theme: {theme === "light" ? "Light" : "Dark"} (Switch)
+          </button>
+        </section>
+
         {notice && (
           <div className="sketch-card-static p-4 flex items-center gap-2 text-sm text-ink">
             <CheckCircle2 className="h-5 w-5 shrink-0" />

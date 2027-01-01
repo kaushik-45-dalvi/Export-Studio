@@ -14,6 +14,7 @@ import {
   computeHealthScore,
   computePostingHeatmap,
 } from "@/lib/analytics/insights";
+import { computePerformanceNotes } from "@/lib/creator/performance";
 import { answerArchiveQuestion, SUGGESTED_QUESTIONS } from "@/lib/analytics/intelligence";
 import { computeRelationships } from "@/lib/compare/followers";
 import type { ActivityCounts, PostingStats } from "@/lib/parsers";
@@ -75,6 +76,10 @@ export default function StatsPage() {
 
   const heatmap = useMemo(() => computePostingHeatmap(mediaItems), [mediaItems]);
   const captions = useMemo(() => computeCaptionInsights(mediaItems), [mediaItems]);
+  const perfNotes = useMemo(
+    () => computePerformanceNotes({ media: mediaItems, activity, postingStats }),
+    [mediaItems, activity, postingStats]
+  );
 
   const handleDownloadReminder = () => {
     const ics = buildReminderIcs(30);
@@ -195,6 +200,66 @@ export default function StatsPage() {
             </button>
           </div>
         </div>
+
+        {/* Performance Notes from Instagram Export */}
+        <section className="sketch-card-static p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">Performance Notes</h2>
+              <p className="text-xs text-ink-soft mt-0.5">
+                Historical patterns computed locally from your imported archive.
+              </p>
+            </div>
+            <Link
+              href="/app/captions"
+              className="no-print sketch-btn bg-paper px-3 py-1.5 text-xs border-ink/25"
+            >
+              Open Caption Studio
+            </Link>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-ink/15 text-[11px] font-mono uppercase text-ink-faint">
+                <tr>
+                  <th className="py-2 text-left">Insight</th>
+                  <th className="py-2 text-right">Result</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-dashed divide-ink/15">
+                <tr><td className="py-2 text-ink-soft">Most active day</td><td className="py-2 text-right font-mono font-semibold">{perfNotes.mostActiveDay}</td></tr>
+                <tr><td className="py-2 text-ink-soft">Most active month</td><td className="py-2 text-right font-mono font-semibold">{perfNotes.mostActiveMonth}</td></tr>
+                <tr><td className="py-2 text-ink-soft">Most used format</td><td className="py-2 text-right font-mono font-semibold">{perfNotes.mostUsedFormat}</td></tr>
+                <tr><td className="py-2 text-ink-soft">Average posts/month</td><td className="py-2 text-right font-mono font-semibold">{perfNotes.avgPostsPerMonth}</td></tr>
+                <tr><td className="py-2 text-ink-soft">Most used hashtag</td><td className="py-2 text-right font-mono font-semibold">{perfNotes.mostUsedHashtag}</td></tr>
+                <tr><td className="py-2 text-ink-soft">Photo vs. Video split</td><td className="py-2 text-right font-mono font-semibold">{perfNotes.photoSharePct}% photo · {perfNotes.videoSharePct}% video</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p className="rounded-xl border border-dashed border-ink/20 bg-paper-muted/40 p-3 text-[11px] text-ink-soft leading-relaxed">
+            <strong>Note:</strong> {perfNotes.timingDisclaimer} {perfNotes.engagementNote}
+          </p>
+
+          {perfNotes.standoutPosts.length > 0 && (
+            <div className="space-y-2 pt-1">
+              <p className="text-[11px] font-mono uppercase tracking-wider text-ink-faint">
+                Standout Archived Items (by caption depth)
+              </p>
+              <div className="grid gap-2.5 md:grid-cols-3">
+                {perfNotes.standoutPosts.map((sp) => (
+                  <div key={sp.id} className="rounded-xl border border-ink/15 bg-paper p-3 text-xs space-y-1">
+                    <div className="flex justify-between font-mono text-[10px] text-ink-faint uppercase">
+                      <span>{sp.type}</span>
+                      <span>{sp.date}</span>
+                    </div>
+                    <p className="text-ink line-clamp-2">{sp.caption}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
 
         {/* Local Personal Intelligence Engine */}
         <section className="no-print sketch-card-static p-5 space-y-4">

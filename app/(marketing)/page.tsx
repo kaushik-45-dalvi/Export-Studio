@@ -289,9 +289,19 @@ export default function LandingPage() {
                   href: "/app/discover",
                 },
                 {
-                  title: "Own Media & Activity Stats",
-                  desc: "Browse and bulk-ZIP your own media, inspect posting heatmaps, and query your archive offline.",
+                  title: "Own Media & Layout Studio",
+                  desc: "Browse and bulk-ZIP your exported media, or design 1:1, 4:5, carousel, and 9:16 Reel covers offline.",
                   href: "/app/media",
+                },
+                {
+                  title: "Content Planner & Calendar",
+                  desc: "Prepare posts with local media, drag-and-drop calendar dates, export reminders, and publish manually.",
+                  href: "/app/planner",
+                },
+                {
+                  title: "Caption & Hashtag Studio",
+                  desc: "2,200-char editor, 125-char fold preview, saved favourites, templates, and reusable hashtag collections.",
+                  href: "/app/captions",
                 },
               ].map((f) => (
                 <Link

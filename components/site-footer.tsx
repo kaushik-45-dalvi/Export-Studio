@@ -31,13 +31,13 @@ export function SiteFooter() {
             <div className="space-y-2.5">
               <h3 className="font-semibold text-ink">Studio</h3>
               <ul className="space-y-2 text-ink-soft">
-                <li><Link href="/app/import" className="hover:text-ink transition-colors">Import ZIP</Link></li>
-                <li><Link href="/app/followers" className="hover:text-ink transition-colors">Followers</Link></li>
-                <li><Link href="/app/discover" className="hover:text-ink transition-colors">Discover</Link></li>
-                <li><Link href="/app/memories" className="hover:text-ink transition-colors">Memories</Link></li>
+                <li><Link href="/app/dashboard" className="hover:text-ink transition-colors">Dashboard</Link></li>
+                <li><Link href="/app/planner" className="hover:text-ink transition-colors">Content Planner</Link></li>
+                <li><Link href="/app/captions" className="hover:text-ink transition-colors">Caption Studio</Link></li>
+                <li><Link href="/app/media" className="hover:text-ink transition-colors">Media Studio</Link></li>
                 <li><Link href="/app/wrapped" className="hover:text-ink transition-colors">Wrapped</Link></li>
-                <li><Link href="/app/media" className="hover:text-ink transition-colors">Media</Link></li>
-                <li><Link href="/app/stats" className="hover:text-ink transition-colors">Stats</Link></li>
+                <li><Link href="/app/group" className="hover:text-ink transition-colors">Group P2P</Link></li>
+                <li><Link href="/app/stats" className="hover:text-ink transition-colors">Analytics</Link></li>
               </ul>
             </div>
             <div className="space-y-2.5">
